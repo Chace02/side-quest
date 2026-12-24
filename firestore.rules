@@ -6,7 +6,7 @@ service cloud.firestore {
     function new() { return request.resource.data; }
     function shape(ks) { return new().keys().hasOnly(ks) && new().keys().hasAll(ks); }
     function name(v) { return v is string && v.size() <= 14; }
-    function cls(v) { return v in ['knight', 'brute', 'thief', 'witch']; }
+    function cls(v) { return v in ['knight', 'brute', 'thief', 'witch', 'duelist', 'fletcher', 'waker']; }
 
     // One save per player. Only its owner can read, change or delete it. Nobody can list saves.
     match /saves/{uid} {

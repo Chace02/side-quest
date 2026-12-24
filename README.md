@@ -8,6 +8,7 @@ Play it free: https://restawhile.web.app
 
 - **The rules** are in `src/engine.js`. They have no screens, clock or hidden randomness, so the same choices always give the same game.
 - **The world** (lands, foes, lords, events, skills) is plain data in `src/data.js`.
+- **The people at the campfires** and their stories are in `src/tales.js`.
 - **The 3D stage** is `src/stage.js`, built on three.js.
 - **Playing together** sends only each player's choices, in order, through Firestore. Every phone plays them through the same rules. Friends are matched to the host's level.
 - **Accounts and saves** use Firebase Authentication and Firestore. `firestore.rules` lets each player reach only their own save.
