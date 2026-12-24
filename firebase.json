@@ -2,6 +2,9 @@
   "firestore": {
     "rules": "firestore.rules"
   },
+  "database": {
+    "rules": "database.rules.json"
+  },
   "hosting": {
     "site": "restawhile",
     "public": "public",
@@ -64,6 +67,10 @@
     },
     "ui": {
       "enabled": false
+    },
+    "database": {
+      "port": 9000,
+      "host": "127.0.0.1"
     }
   }
 }

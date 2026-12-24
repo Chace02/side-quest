@@ -53,22 +53,5 @@ service cloud.firestore {
         && new().ms is int && new().ms >= 10000 && new().ms < 86400000 && new().at is int
         && (resource == null || new().ms < resource.data.ms);
     }
-
-    // Parties. You can open one only if you know its five-letter code. The host writes the starting point,
-    // and each player adds their own numbered choices, which can never be changed afterwards.
-    match /rooms/{code} {
-      function room() { return code.matches('^[A-Z]{5}$') && shape(['host', 'n', 'state', 'at']) && new().host == me()
-        && new().n is int && new().at is int && new().state is string && new().state.size() < 200000; }
-      allow get: if inn();
-      allow create: if inn() && room();
-      allow update: if inn() && resource.data.host == me() && room();
-      allow delete: if inn() && resource.data.host == me();
-      match /acts/{n} {
-        allow get, list: if inn();
-        allow create: if inn() && shape(['uid', 'n', 'a']) && new().uid == me() && new().n is int && n.matches('^[0-9]{7}$')
-          && int(n) == new().n && new().a is string && new().a.size() < 8000 && exists(/databases/$(database)/documents/rooms/$(code));
-        allow delete: if inn() && get(/databases/$(database)/documents/rooms/$(code)).data.host == me();
-      }
-    }
   }
 }
