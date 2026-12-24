@@ -1,10 +1,13 @@
 // Rest a While: the world. Everything here is original to this game.
 export const STATS={vig:['Vigor','How much you can take'],mig:['Might','Heavy blows, lifting, breaking'],gra:['Grace','Quick hands, critical hits, acting first'],wit:['Wits','Spells, lore, noticing things'],hrt:['Heart','Healing, courage, talking people round']};
 export const CLS={
- knight:{n:'Knight',d:'Shield, patience, and an oath nobody released you from.',main:'mig',st:{vig:14,mig:14,gra:10,wit:8,hrt:12},sk:['bash','oath'],grow:['mig','vig','hrt'],die:[1,8],types:['Sword','Longsword','Mace']},
- brute:{n:'Woodcutter',d:'You came to clear a road. The road kept going.',main:'mig',st:{vig:15,mig:16,gra:9,wit:8,hrt:10},sk:['cleave','heartwood'],grow:['mig','vig','gra'],die:[1,10],types:['Axe','Greataxe','Maul']},
- thief:{n:'Magpie',d:'If it shines, it was probably yours anyway.',main:'gra',st:{vig:12,mig:11,gra:16,wit:12,hrt:9},sk:['twin','vanish'],grow:['gra','vig','wit'],die:[1,8],types:['Knives','Daggers','Hooks']},
- witch:{n:'Hedge witch',d:'Small spells, strong tea, very long memory.',main:'wit',st:{vig:11,mig:8,gra:11,wit:16,hrt:14},sk:['ember','mend'],grow:['wit','hrt','vig'],die:[1,8],types:['Staff','Branch','Lantern-staff']}
+ knight:{n:'Knight',d:'Shield, patience, and an oath nobody released you from.',how:'Shield and guard',main:'mig',st:{vig:14,mig:14,gra:10,wit:8,hrt:12},sk:['bash','oath'],grow:['mig','vig','hrt'],die:[1,8],types:['Sword','Longsword','Mace']},
+ brute:{n:'Woodcutter',d:'You came to clear a road. The road kept going.',how:'Big, slow, heavy hits',main:'mig',st:{vig:15,mig:16,gra:9,wit:8,hrt:10},sk:['cleave','heartwood'],grow:['mig','vig','gra'],die:[1,10],types:['Axe','Greataxe','Maul']},
+ thief:{n:'Magpie',d:'If it shines, it was probably yours anyway.',how:'Quick cuts and poison',main:'gra',st:{vig:12,mig:11,gra:16,wit:12,hrt:9},sk:['twin','vanish'],grow:['gra','vig','wit'],die:[1,8],types:['Knives','Daggers','Hooks']},
+ witch:{n:'Hedge witch',d:'Small spells, strong tea, very long memory.',how:'Fire, frost and healing',main:'wit',st:{vig:11,mig:8,gra:11,wit:16,hrt:14},sk:['ember','mend'],grow:['wit','hrt','vig'],die:[1,8],types:['Staff','Branch','Lantern-staff']},
+ duelist:{n:'Duelist',d:'Every parry and clean dodge sharpens your Edge. Then you spend it.',how:'Defend well, then finish',mo:'knight',main:'gra',st:{vig:13,mig:12,gra:16,wit:9,hrt:10},sk:['flourish','lastword'],grow:['gra','vig','mig'],die:[2,4],types:['Greatsword','Long Blade','Claymore']},
+ fletcher:{n:'Fletcher',d:'You set snares for whatever is coming, and shoot whatever is left.',how:'Traps and range',mo:'archer',main:'gra',st:{vig:12,mig:10,gra:16,wit:13,hrt:9},sk:['snare','pin'],grow:['gra','wit','vig'],die:[1,9],types:['Crossbow','Arbalest','Hunting Bow']},
+ waker:{n:'Waker',d:'You were a husk once. You had one good nap. The others follow you now.',how:'Husks fight for you',mo:'seer',main:'wit',st:{vig:14,mig:9,gra:10,wit:16,hrt:13},sk:['call','sap'],grow:['wit','vig','hrt'],die:[1,7],types:['Bone Staff','Crook','Shepherd\'s Staff']}
 };
 // Skills. c: stamina, tg: foe|foes|ally|self|party, d: dice, m: stat that adds, p: poise damage
 export const SK={
@@ -36,11 +39,32 @@ export const SK={
  veil:{n:'Moth Veil',s:'Bigger ward for everyone',c:2,tg:'party',ward:[6,'wit'],d:'Moths settle on everyone and soak damage',a:'raise'},
  drowse:{n:'Lullaby',c:2,tg:'foe',dc:[1,4],m:'wit',p:20,d:'The kindest spell. Shakes them to their knees',a:'raise'},
  tea:{n:'Strong Tea',s:'Heal and cleanse everyone',c:1,tg:'party',heal:[1,6,'hrt'],once:1,cleanse:1,d:'Heals everyone and clears what ails them. Once a fight',a:'raise'},
- starfall:{n:'Starfall',c:4,tg:'foes',dc:[3,8],m:'wit',p:12,d:'You remember where the stars were. Down they come',a:'cast'}
+ starfall:{n:'Starfall',c:4,tg:'foes',dc:[3,8],m:'wit',p:12,d:'You remember where the stars were. Down they come',a:'cast'},
+ flourish:{n:'Flourish',c:1,tg:'foe',w:.7,p:4,edge:1,d:'A light cut that adds 1 Edge'},
+ lastword:{n:'Last Word',c:2,tg:'foe',w:1.1,p:8,spend:.38,s:'Spends all your Edge',d:'Spends all Edge. Each point adds over a third more damage',a:'heavy'},
+ lunge:{n:'Lunge',c:2,tg:'foe',w:1.35,p:12,edge:1,d:'A long reach that shakes balance and adds 1 Edge',a:'stab'},
+ poiseup:{n:'Still Water',c:1,tg:'self',edge:2,ward:[4,'gra'],s:'2 Edge and a ward',d:'Breathe out. Gain 2 Edge and a small ward',a:'cheer'},
+ riposte:{n:'Riposte',c:1,tg:'self',rip:1,s:'Your counters hit hard',d:'Until your next turn, parries and clean dodges both strike back hard',a:'cast'},
+ whirl:{n:'Turning Leaf',c:2,tg:'foes',w:.75,p:6,edge:1,d:'Hits every foe and adds 1 Edge',a:'spin'},
+ onecut:{n:'One Cut',c:3,tg:'foe',w:1.6,p:12,spend:.55,s:'Spends all your Edge',d:'Spends all Edge. Each point adds more than half again',a:'heavy'},
+ snare:{n:'Snare',c:1,tg:'self',trap:1,s:'Bites the next attacker',d:'Set a trap. The next foe to attack you takes heavy damage and stumbles',a:'throw'},
+ pin:{n:'Pinning Shot',c:2,tg:'foe',w:1,p:8,chill:1,rng:1,d:'A weapon shot that makes them hit softer'},
+ volley:{n:'Volley',c:2,tg:'foes',w:.7,p:4,rng:1,d:'An arrow for every foe'},
+ firesnare:{n:'Fire Snare',c:2,tg:'self',trap:2,s:'Two traps, set at once',d:'Set two traps at once',a:'throw'},
+ hawk:{n:'Hawk Eye',c:1,tg:'foe',dc:[1,4],m:'gra',mark:3,p:2,rng:1,d:'A small hit. They take a third more damage for 3 turns'},
+ tarpit:{n:'Tar',c:2,tg:'foes',dc:[1,4],m:'wit',p:12,chill:1,rng:1,d:'Little damage, but every foe stumbles and hits softer'},
+ longshot:{n:'Long Shot',c:4,tg:'foe',w:2.6,p:16,rng:1,d:'One arrow. You have been saving it'},
+ call:{n:'Call a Husk',c:1,tg:'self',pal:1,s:'Fights beside you',d:'A husk shuffles up. It hits a foe every turn and may take a blow for you',a:'raise'},
+ sap:{n:'Drowsy Touch',c:1,tg:'foe',dc:[1,8],m:'wit',p:6,leech:.5,d:'They get sleepy. You get half the damage back as health'},
+ crowd:{n:'Everybody Up',c:3,tg:'self',pal:2,s:'Two husks at once',d:'Two husks answer at once',a:'raise'},
+ cushion:{n:'Pillow Fort',c:1,tg:'party',ward:[4,'wit'],perpal:2,s:'Ward, more for each husk',d:'A ward for everyone, bigger for each husk with you',a:'cast'},
+ nudge:{n:'Go On, Then',c:1,tg:'foe',palhit:1,p:0,s:'Husks strike right now',d:'Every husk with you attacks right now',a:'cast'},
+ lullall:{n:'Hush',c:2,tg:'foes',dc:[1,5],m:'wit',p:11,d:'Hits every foe and shakes their balance',a:'cast'},
+ topple:{n:'Dog Pile',c:3,tg:'foes',dc:[2,8],m:'wit',p:14,burstpal:.45,s:'All foes. Uses up your husks',d:'Your husks jump on everyone. More of them, more damage. They wander off after',a:'raise'}
 };
-// What you can learn: one of each pair at levels 3, 6 and 10
-export const LEARN={knight:[['sweep','challenge'],['sunder','rally'],['lastlight','bark']],brute:[['fell','bark'],['stump','secondwind'],['timber','challenge']],thief:[['venom','knives'],['trip','pocket'],['thousand','secondwind']],witch:[['frost','veil'],['drowse','tea'],['starfall','rally']]};
-export const LEARN_AT=[3,6,10];
+// What you can learn: one of each pair at levels 3, 7 and 12
+export const LEARN={knight:[['sweep','challenge'],['sunder','rally'],['lastlight','bark']],brute:[['fell','bark'],['stump','secondwind'],['timber','challenge']],thief:[['venom','knives'],['trip','pocket'],['thousand','secondwind']],witch:[['frost','veil'],['drowse','tea'],['starfall','rally']],duelist:[['lunge','poiseup'],['riposte','whirl'],['onecut','secondwind']],fletcher:[['volley','hawk'],['firesnare','tarpit'],['longshot','secondwind']],waker:[['nudge','cushion'],['crowd','lullall'],['topple','mend']]};
+export const LEARN_AT=[3,7,12];
 export const TRAITS={
  bleed:{n:'Weeping',d:'Strikes leave a small bleed'},burn:{n:'Smouldering',d:'Strikes set a small burn'},leech:{n:'Thirsty',d:'Heal 1 when a strike lands'},
  poise:{n:'Leaden',d:'Strikes shake balance much harder'},keen:{n:'Keen',d:'Critical on 18 or higher'},glim:{n:'Gilded',d:'A quarter more glimmers'},ward:{n:'Vigilant',d:'Start each fight with a ward'},plain:{n:'Honest',d:'Hits a little harder. No tricks'}
@@ -156,22 +180,6 @@ export const EVENTS=[
  {id:'pit',t:'A pit with a rope',x:'The rope is good. That is what worries you.',ch:[['Go down','vig',13,{t:'A buried armoury, picked over, but not by anyone with your eye.',weapon:1,sh:1},{t:'The rope was good. The ledge was not.',hp:-22}],['Pull the rope up','mig',14,{t:'Heavy. There is a chest on the end of it.',gl:30,charm:1},{t:'There is something else on the end of it.',fight:'any'}],['Cut it',null,0,{t:'A disappointed voice says "Oh."',gl:6}]]},
  {id:'feast',t:'A table for one',x:'Roast, bread, steam still rising. A card: FOR WHOEVER IS LEFT.',ch:[['Eat','vig',12,{t:'It is exactly what it looks like, and you had forgotten that could happen.',hp:70},{t:'It is mostly ash, and it was somebody\'s.',hp:-12,curse:1}],['Pack it for the road',null,0,{t:'Sensible.',sip:1}],['Say grace','hrt',13,{t:'Somebody says amen. A chair scrapes back. They have left you something.',charm:1},{t:'The candles go out one at a time.',lore:1}]]}
 ];
-// People you meet more than once. Each has three meetings, in order, one per visit.
-export const FOLK=[
- {id:'tam',n:'Tam the Pedlar',steps:[
-  {x:'"Customer!" cries a man under an enormous pack. "First in, ooh. What year is it?"',ch:[['Tell him the truth',null,0,{t:'He sits down on his pack for a while. "Well," he says. "Everything\'s an antique, then." He gives you one.',charm:1}],['Say it\'s still this evening',null,0,{t:'"Thought so!" He is so relieved he overpays you for directions.',gl:25}]]},
-  {x:'Tam again. The pack is smaller. "I\'ve been giving it away," he says. "Feels lovely. Here."',ch:[['Take something for the road',null,0,{t:'Two shards, wrapped in a tea towel.',sh:2}],['Give him something instead',null,0,{t:'He holds it up to the sunset for a long time. "Nobody\'s ever," he says.',gl:-20,bless:1,lore:1}]]},
-  {x:'Tam, with no pack at all, sitting by the road. "That\'s me sold out," he says. "I think I might close up."',ch:[['Sit with him',null,0,{t:'He tells you about every customer he ever had. By the end he is whispering, and then he is not. On the ground beside him: the last thing in the shop.',weapon:2,lore:1}]]}]},
- {id:'nell',n:'Nell, who counts',steps:[
-  {x:'A girl on a wall, counting sheep. There are no sheep. "Nine hundred thousand and six," she says. "Don\'t make me lose my place."',ch:[['Count with her','wit',12,{t:'You get as far as nine hundred thousand and fifty. She has decided you are all right.',gl:20,hp:15},{t:'"Now I have to start AGAIN," she says.',lore:1}],['Wait quietly',null,0,{t:'She slides over to make room.',hp:20}]]},
-  {x:'Nell again, on a different wall. "I\'m at two million," she says. "I think the sheep are tired. Can sheep be tired?"',ch:[['Say yes, and so can she','hrt',13,{t:'"I\'m not ALLOWED," she says. "My dad said. My dad\'s in charge of it." She will not say of what.',lore:1,bless:1},{t:'She pretends she did not hear. She stops at two million and one.',lore:1}],['Lend her your blanket',null,0,{t:'She wraps up until only her nose shows. She gives you her lucky stone.',sh:2}]]},
-  {x:'Nell, outside the great doors. "He\'s in there," she says. "He\'s been holding my hand for such a long time. Will you tell him I\'m not scared?"',ch:[['Promise her',null,0,{t:'She nods, the way children nod at doctors. "Then I\'ll go first," she says, "and show him it\'s easy." And she lies down on the step, and it is.',bless:1,sip:1,hp:100,lore:1,promise:1}]]}]},
- {id:'moth',n:'the Moth Sister',steps:[
-  {x:'A nun covered in moths. They are very calm. "They came to me when there was nowhere dark to go," she says.',ch:[['Offer them your hood',null,0,{t:'A few move in. They weigh nothing, and they notice things before you do.',bless:1}],['Ask what she knows','wit',12,{t:'"Each lord is holding up a corner of the evening," she says. "Let one sleep and it sags."',lore:1,scout:1},{t:'She talks for some time. It is mostly about moths.',hp:10}]]},
-  {x:'The Moth Sister, with fewer moths. "There\'s a dark patch now," she says. "Where your last lord lay down. They\'re moving in."',ch:[['Help her carry the rest',null,0,{t:'You walk an hour with your arms full of wings.',hp:35,gl:20}],['Ask for one to keep',null,0,{t:'"It isn\'t mine to give. Ask it." It says yes.',charm:1}]]},
-  {x:'The Moth Sister, with no moths, smiling. Behind her the sky is almost properly dark. "Look," she says.',ch:[['Look',null,0,{t:'You had thought it would be black. It is not black. It is every colour, very quietly.',hp:100,bless:1,lore:1}]]}]}
-];
 export const NAMES={a:['Al','Os','Bren','Mor','Is','Ed','Cor','Wyn','Hal','Ro','Thes','Ul','Gar','Ves','Or','Perr','Lu','Sab','Hew','Cael'],b:['dwen','ric','mund','wyn','bert','a','eth','ola','ander','ine','gar','is','mark','ild','orn','ien','ura','stan'],
  who:['the Ninth Vigil','the Low Road','the Last Inn','Saint Osk','the Drowned Bell','a Patient Man','the Empty Cradle','Nobody\'s Daughter','the Rook King','Slow Water','the Second Candle','Old Evening'],
  adj:['Moth-eaten','Borrowed','Salt-worn','Grieving','Crooked','Faithful','Unlit','Hushed','Threadbare','Tarnished','Wakeful','Pale']};
-export const RELIC=['a tin whistle','a wedding ring','a pair of spectacles','a wooden horse','a silver thimble','a night-cap','a pressed poppy','a baby\'s shoe'];
