@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() { return request.auth.uid; }
+    function inn() { return request.auth != null; }
+    function new() { return request.resource.data; }
+    function shape(ks) { return new().keys().hasOnly(ks) && new().keys().hasAll(ks); }
+    function name(v) { return v is string && v.size() <= 14; }
+    function cls(v) { return v in ['knight', 'brute', 'thief', 'witch']; }
+
+    // One save per player. Only its owner can read, change or delete it. Nobody can list saves.
+    match /saves/{uid} {
+      allow get, delete: if inn() && me() == uid;
+      allow create, update: if inn() && me() == uid && shape(['data', 'at'])
+        && new().data is string && new().data.size() < 60000 && new().at is int;
+    }
+
+    // Friend codes. You can look one up only if you know it.
+    match /tags/{tag} {
+      allow get: if inn();
+      allow create: if inn() && tag.matches('^[A-Z]{6}$') && shape(['uid', 'name']) && new().uid == me() && name(new().name);
+      allow delete: if inn() && resource.data.uid == me();
+    }
+
+    // One friendship per pair. The other person has to accept it.
+    match /friends/{id} {
+      function pairOk() { return new().u is list && new().u.size() == 2 && new().u[0] < new().u[1] && id == new().u[0] + '_' + new().u[1]; }
+      allow get: if inn() && (resource == null ? me() in id.split('_') : me() in resource.data.u);
+      allow list: if inn() && me() in resource.data.u;
+      allow create: if inn() && shape(['u', 'by', 'ok', 'from', 'to', 'at']) && pairOk() && me() in new().u
+        && new().by == me() && new().ok == false && name(new().from) && name(new().to) && new().at is int;
+      allow update: if inn() && me() in resource.data.u && me() != resource.data.by
+        && new().diff(resource.data).affectedKeys().hasOnly(['ok']) && new().ok == true;
+      allow delete: if inn() && me() in resource.data.u;
+    }
+
+    // What accepted friends can see: name, level and which party you are hosting.
+    match /here/{uid} {
+      function friendDoc() { return /databases/$(database)/documents/friends/$(me() < uid ? me() + '_' + uid : uid + '_' + me()); }
+      allow get: if inn() && (me() == uid || (exists(friendDoc()) && get(friendDoc()).data.ok == true));
+      allow delete: if inn() && me() == uid;
+      allow create, update: if inn() && me() == uid && shape(['tag', 'name', 'lv', 'cls', 'party', 'at'])
+        && new().tag is string && new().tag.size() == 6 && name(new().name) && new().lv is int && cls(new().cls)
+        && new().party is string && new().party.size() <= 5 && new().at is int;
+    }
+
+    // Daily challenge times. No names here, so strangers never see one.
+    match /daily/{day}/scores/{uid} {
+      allow get, list: if inn();
+      allow delete: if inn() && me() == uid;
+      allow create, update: if inn() && me() == uid && shape(['cls', 'ms', 'at']) && cls(new().cls)
+        && day == string(request.time.year()) + '-' + (request.time.month() < 10 ? '0' : '') + string(request.time.month()) + '-' + (request.time.day() < 10 ? '0' : '') + string(request.time.day())
+        && new().ms is int && new().ms >= 10000 && new().ms < 86400000 && new().at is int
+        && (resource == null || new().ms < resource.data.ms);
+    }
+  }
+}
