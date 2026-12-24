@@ -2,6 +2,8 @@
 export const CELL=3,N=72,SIZE=N*CELL;
 export const seeded=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),s|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
 const KEEP=['keep','library','hall'];
+// Lone things out in the open: model, how much ground it really covers, and how big to draw it
+export const LONE={wood:[['rock_A',0,0],['tree_dead_medium',.36,1.5],['gravestone',.62,.92],['rock_B',0,0]],abbey:[['gravestone',.62,.92],['grave_A',.8,.8],['grave_B',.8,.8],['gravemarker_A',.36,1.1],['rock_A',0,0],['shrine_candles',.55,1]],keep:[['barrel_large',.72,.8],['box_stacked',.92,.5],['rock_A',0,0],['keg_decorated',.9,.52]],library:[['shelf_small_candles',.45,1],['table_medium_decorated_A',.85,.82],['rock_B',0,0],['barrel_large',.72,.8]],orchard:[['tree_dead_small',.32,1.5],['barrel_large',.72,.8],['rock_B',0,0],['post_skull',.3,1.1]],hall:[['pillar_decorated',.85,.75],['column',.42,1.15],['barrel_large',.72,.8]]};
 export function makeLand(k,seed){for(let i=0;i<40;i++){const m=attempt(k,seed+i*7919);if(m)return m}throw Error('no land')}
 function attempt(k,seed){const r=seeded(seed),wall=KEEP.includes(k),g=new Uint8Array(N*N),at=(x,y)=>x>=0&&y>=0&&x<N&&y<N?g[y*N+x]:0;
  // rooms: the first fire is in the south, the lord in the north, towards the sun
@@ -36,7 +38,16 @@ function attempt(k,seed){const r=seeded(seed),wall=KEEP.includes(k),g=new Uint8A
  for(const c of pickN(11,c=>clear(c[0],c[1],5)&&D[c[1]*N+c[0]]>9,7)){const[x,z]=m.w(...c);m.packs.push({x,z,n:1+(r()<.35),big:0,at:'road',s:r()})}
  // lone things standing in the open: something to walk around, and to hide behind
  m.solids=[];for(const c of pickN(70,c=>edge(...c)==0&&clear(c[0],c[1],2.6),3)){const[x,z]=m.w(...c);m.solids.push({x:x+(r()-.5)*1.6,z:z+(r()-.5)*1.6,r:.55+r()*.3,s:r()})}
- m.hash={};for(const s of m.solids){const h=(s.x>>3)+','+(s.z>>3);(m.hash[h]=m.hash[h]||[]).push(s)}
+ const L0=m.spots.lord,q2=seeded(seed^0x5bd1),apart=(x,z,w,l)=>l.every(o=>Math.hypot(o.x-x,o.z-z)>w);
+ const spots=Object.entries(m.spots).filter(([k])=>/camp|lord|lamp|ev|trader|prom/.test(k)).map(e=>e[1]),small=[...m.chests,...m.herbs];
+ m.solids=m.solids.filter(s=>apart(s.x,s.z,s.r+2.2,small)&&apart(s.x,s.z,s.r+3.6,spots)&&apart(s.x,s.z,s.r+2.2,m.packs));
+ for(const s of m.solids){const l=LONE[k],[n,w,q]=l[Math.min(l.length-1,s.s*l.length|0)];s.n=n;s.q=q||s.r*1.45*1.1;s.r=w||s.r*1.45;s.a=s.s*40}
+ // small trunks by the wayside: a few of the lone things turn out to be worth opening
+ let tn=0;m.solids=m.solids.filter(s=>{if(tn<5&&s.s<.5&&apart(s.x,s.z,14,m.chests)){m.chests.push({id:'trunk'+tn++,x:s.x,z:s.z,small:1});return false}return true});
+ // odds and ends near where the sleepless gather
+ m.packs.forEach((p,i)=>{if(p.at=='road'||/ev|prom/.test(p.at))return;for(let j=0;j<2;j++){const a=q2()*6.28,q=4.5+q2()*3.5,x=p.x+Math.cos(a)*q,z=p.z+Math.sin(a)*q;if(field(m,x,z)>.92&&apart(x,z,1.7,m.solids)&&apart(x,z,2.4,[...m.herbs,...m.chests])&&apart(x,z,4,spots))m.herbs.push({id:'bit'+i+'_'+j,x,z,k:{wood:'bone',abbey:'wax',keep:'iron',library:'wax',orchard:'bone',hall:'gl'}[k],bit:1})}});
+ m.chests.forEach(c=>m.solids.push({x:c.x,z:c.z,r:c.small?.45:.55,s:0,id:c.id,own:1}));for(const[k,s]of Object.entries(m.spots)){const w=/camp/.test(k)?.62:/lamp/.test(k)?.3:/ev/.test(k)?.8:/trader/.test(k)?1:/prom/.test(k)?.7:0;if(w)m.solids.push({x:s.x,z:s.z,r:w,s:0,id:k,own:1})}
+ m.gone=new Set();m.hash={};for(const s of m.solids){const h=(s.x>>3)+','+(s.z>>3);(m.hash[h]=m.hash[h]||[]).push(s)}
  return m}
 export function flood(g,sx,sy){const D=new Int16Array(N*N).fill(-1),q=[sy*N+sx];D[q[0]]=0;for(let h=0;h<q.length;h++){const c=q[h],x=c%N,y=c/N|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,i=Y*N+X;if(X>=0&&Y>=0&&X<N&&Y<N&&g[i]&&D[i]<0){D[i]=D[c]+1;q.push(i)}}}return D}
 // 0 is solid, 1 is open, and the walkable edge is the smooth line at one half
@@ -44,7 +55,7 @@ export function field(m,x,z){const u=x/CELL+N/2-.5,v=z/CELL+N/2-.5,i=Math.floor(
 export const cellOf=(x,z)=>[Math.floor(x/CELL+N/2),Math.floor(z/CELL+N/2)];
 // Keeps a body out of banks, walls and trunks, and lets it slide along them
 export function settle(m,o,rad=.4){for(let i=0;i<6;i++){const f=field(m,o.x,o.z);if(f>=.55)break;const e=.35,gx=field(m,o.x+e,o.z)-field(m,o.x-e,o.z),gz=field(m,o.x,o.z+e)-field(m,o.x,o.z-e),l=Math.hypot(gx,gz);if(l<1e-4){if(o.lx!=null){o.x=o.lx;o.z=o.lz}break}const s=Math.min(.5,(.56-f)*1.6+.02);o.x+=gx/l*s;o.z+=gz/l*s}
- for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of m.hash[((o.x>>3)+a)+','+((o.z>>3)+b)]||[]){const dx=o.x-s.x,dz=o.z-s.z,q=Math.hypot(dx,dz),w=s.r+rad;if(q<w){const k=q||1;o.x=s.x+dx/k*w;o.z=s.z+dz/k*w}}
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of m.hash[((o.x>>3)+a)+','+((o.z>>3)+b)]||[]){if(s.own&&m.gone.has(s.id))continue;const dx=o.x-s.x,dz=o.z-s.z,q=Math.hypot(dx,dz),w=s.r+rad;if(q<w){const k=q||1;o.x=s.x+dx/k*w;o.z=s.z+dz/k*w}}
  if(field(m,o.x,o.z)>=.5){o.lx=o.x;o.lz=o.z}}
 export function sees(m,a,b){const d=Math.hypot(a.x-b.x,a.z-b.z),n=Math.ceil(d/1.2);for(let i=1;i<n;i++)if(field(m,a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n)<.4)return false;return true}
 export function height(m,x,z){if(m.wall)return 0;const f=field(m,x,z),n=Math.sin(x*.06+m.seed)*Math.cos(z*.05)*.7+Math.sin(x*.13-z*.11)*.28,bank=f<.62?Math.min(1,(.62-f)/.55):0;return n+bank*bank*(3-2*bank)*2.9}

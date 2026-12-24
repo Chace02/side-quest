@@ -1,10 +1,10 @@
 // The rules that do not need a clock: levels, gear, crafting, people, events, and what is saved.
 // The live part, moving and fighting, is in sim.js.
 import {STATS,CLS,SK,LEARN,LEARN_AT,TRAITS,CHARMS,FOES,LANDS,EVENTS,NAMES,MATS,DROP,ITEMS,FORGE,STITCH,CARRY,ARMOUR,DREAMS} from './data.js';import {TALES,PLACES} from './tales.js';
-import {makeLand,seeded} from './world.js';
+import {makeLand,seeded} from './world.js';import {fixLook} from './look.js';
 export const FIRES=[0,6,12];
 export const DIFF={gentle:{n:'Gentle',at:.7,hp:.85},tough:{n:'Tough but fair',at:1,hp:1},grim:{n:'Grim',at:1.22,hp:1.15}};
-export const GV=5;
+export const GV=6;
 const tier=S=>1+S.land*.55,up=P=>P.hp>0;
 // ---- dice
 export function rnd(S){let t=(S.r=(S.r+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
@@ -17,14 +17,14 @@ function xp(S,n,ev){n=Math.round(n*(1+S.land*.95));S.party.forEach(p=>{p.xp=(p.x
 const nm=S=>{let n=pick(S,NAMES.a)+pick(S,NAMES.b);return n[0].toUpperCase()+n.slice(1).toLowerCase()};
 export function makeWeapon(S,cls,q=0){const c=CLS[cls],tr=pick(S,Object.keys(TRAITS).filter(k=>!TRAITS[k].lord)),t=pick(S,c.types);
  return{n:`${pick(S,NAMES.adj)} ${t}`+(rnd(S)<.5?` of ${pick(S,NAMES.who)}`:''),t:c.types.indexOf(t),d:c.die,b:Math.floor((S.land||0)*1.5+q*1.2+rnd(S)*2)+(tr=='plain'?1:0),up:0,tr}}
-export function makeHero(o){const c=CLS[o.cls];return{id:o.id,name:o.name,cls:o.cls,look:o.look||0,lv:1,xp:0,pts:0,mt:{},it:{},ars:[],ar:'',dr:[],gl:0,sh:0,st:{...c.st},w:{n:'Traveller\'s '+c.types[0],t:0,d:c.die,b:0,up:0,tr:'plain'},bag:[],ch:[],eq:[],sk:['strike',...c.sk],lr:[0,0,0],sips:3,mx:3,home:0,hp:0,bless:0,curse:0,f:null}}
+export function makeHero(o){const c=CLS[o.cls];return{id:o.id,name:o.name,cls:o.cls,look:fixLook(o.look,o.cls),lv:1,xp:0,pts:0,mt:{},it:{},ars:[],ar:'',dr:[],gl:0,sh:0,st:{...c.st},w:{n:'Traveller\'s '+c.types[0],t:0,d:c.die,b:0,up:0,tr:'plain'},bag:[],ch:[],eq:[],sk:['strike',...c.sk],lr:[0,0,0],sips:3,mx:3,home:0,hp:0,bless:0,curse:0,f:null}}
 export function newWorld(hero,seed,diff='tough'){const S={v:2,gv:GV,r:seed|0,seed:seed|0,host:hero.id,diff,land:0,fire:0,phase:'fire',party:[hero],names:[],tales:{},tf:{},aid:{},ally:{},jl:[],seen:[],lore:[],grave:null,deaths:0,promise:0,slept:[],met:[],ev:null};
  LANDS.forEach(l=>S.names.push({place:pick(S,l.n),lord:l.lord.nm||nm(S),ti:pick(S,l.lord.ti)}));fresh(S);hero.hp=maxHp(S,hero);hero.sips=hero.mx;tidy(S);return S}
 // What has happened in this land. Everything else about it comes from the seed
 export function fresh(S){const evs={};for(let i=0;i<5;i++){const id=pickEvent(S,Object.values(evs).map(id=>({id})));evs['ev'+i]=id}S.o={camps:[0],lamps:[],done:{},kc:{},map:'',evs,lord:0,mark:0};S.fire=0;S.grave=null;S.scout=0}
 export const landOf=S=>makeLand(LANDS[S.land].k,(S.seed^(S.land*7919+13))>>>0);
 // Journeys from the turn-based game keep the hero, the story so far and the land they had reached
-export function upgrade(S){if((S.gv||0)>=GV)return S;const g=S.gv||0;S.seed=S.names.reduce((a,n)=>[...n.lord+n.place].reduce((q,c)=>(q*31+c.charCodeAt(0))|0,a),7);S.party=S.party.filter(p=>p.id==S.host).slice(0,1);
+export function upgrade(S){if((S.gv||0)>=GV)return S;S.party.forEach(p=>p.look=fixLook(p.look,p.cls));if(S.gv==5){S.gv=GV;return S}const g=S.gv||0;S.seed=S.names.reduce((a,n)=>[...n.lord+n.place].reduce((q,c)=>(q*31+c.charCodeAt(0))|0,a),7);S.party=S.party.filter(p=>p.id==S.host).slice(0,1);
  for(const k of['tales','tf','aid','ally'])S[k]=S[k]||{};for(const k of['jl','lore','slept','seen','met'])S[k]=S[k]||[];S.party.forEach(p=>{const d=makeHero({id:p.id,cls:p.cls,name:p.name});for(const k in d)if(p[k]==null)p[k]=d[k];if(g<4)p.dr=[0,1,2,3,4,5].filter(i=>i<(p.home||0)&&i<S.land);p.f=null;p.bless=p.curse=0;const l=Object.values(S.graves||{})[0];if(l?.gl)p.gl+=l.gl});
  for(const k of['fight','paths','votes','graves','folk','q','off','short','wait','step','back','n'])delete S[k];S.ev=null;S.gv=GV;if(S.phase!='end'){if(S.phase=='slept'&&S.land<LANDS.length-1)S.land++;S.phase='fire'}fresh(S);tidy(S);const p=S.party[0];p.hp=maxHp(S,p);p.sips=p.mx;return S}
 export const hero=S=>S.party[0];
@@ -75,8 +75,8 @@ function outcome(S,P,o,ev){const T=tier(S),e=[];if(o.gl)gain(S,P,o.gl<0?Math.max
 export function evText(S){const v=S.ev;if(!v)return null;if(v.kind=='tale'){const t=tale(v.id),g=t.st[v.n],o=(g.alt||[]).find(([k])=>S.tf[k])?.[1]||{};return{t:t.n,x:o.x||g.x,ch:o.ch||g.ch}}if(v.kind=='place')return PLACES[v.p];if(v.kind=='trader')return{t:'A pedlar\'s barrow',x:'"Everything must go," she says. "Everything must go somewhere, anyway."'};if(v.kind=='ember')return{t:'A small warm patch',x:'Somebody\'s fire, nearly out. Enough left for one good sit.'};return EVENTS.find(e=>e.id==v.id)}
 export const dcOf=(S,ch)=>ch[2]+Math.floor(S.land*.8);
 export function okHero(h){try{if(!h||!Object.hasOwn(CLS,h.cls)||typeof h.id!='string'||h.id.length>40)return null;const N=(v,a,b,d=a)=>Number.isFinite(+v)?Math.min(b,Math.max(a,Math.floor(+v))):d,c=CLS[h.cls],b=makeHero({id:h.id,cls:h.cls,name:String(h.name||'Traveller').slice(0,14)});
- const W=w=>({n:String(w?.n||'Old '+c.types[0]).slice(0,60),t:N(w?.t,0,2),d:c.die,b:N(w?.b,0,20),up:N(w?.up,0,10),tr:Object.hasOwn(TRAITS,w?.tr)?w.tr:'plain'}),L=h.look||{};
- b.look={hue:Math.min(1,Math.max(0,+L.hue||0)),cape:L.cape!==false,hat:L.hat!==false};b.lv=N(h.lv,1,120);b.xp=N(h.xp,0,99999);b.pts=N(h.pts,0,60);for(const k in MATS)b.mt[k]=N(h.mt?.[k],0,999);for(const k in ITEMS)b.it[k]=N(h.it?.[k],0,CARRY);const un=a=>[...new Set(Array.isArray(a)?a:[])];b.ars=un(h.ars).filter(k=>typeof k=='string'&&Object.hasOwn(ARMOUR,k));b.ar=b.ars.includes(h.ar)?h.ar:'';b.dr=un(h.dr).filter(i=>Number.isInteger(i)&&i>=0&&i<6);b.gl=N(h.gl,0,1e7);b.sh=N(h.sh,0,9999);for(const k in b.st)b.st[k]=N(h.st?.[k],c.st[k],30,c.st[k]);b.w=W(h.w);b.bag=(Array.isArray(h.bag)?h.bag:[]).slice(0,6).map(W);
+ const W=w=>({n:String(w?.n||'Old '+c.types[0]).slice(0,60),t:N(w?.t,0,2),d:c.die,b:N(w?.b,0,20),up:N(w?.up,0,10),tr:Object.hasOwn(TRAITS,w?.tr)?w.tr:'plain'});
+ b.look=fixLook(h.look,h.cls);b.lv=N(h.lv,1,120);b.xp=N(h.xp,0,99999);b.pts=N(h.pts,0,60);for(const k in MATS)b.mt[k]=N(h.mt?.[k],0,999);for(const k in ITEMS)b.it[k]=N(h.it?.[k],0,CARRY);const un=a=>[...new Set(Array.isArray(a)?a:[])];b.ars=un(h.ars).filter(k=>typeof k=='string'&&Object.hasOwn(ARMOUR,k));b.ar=b.ars.includes(h.ar)?h.ar:'';b.dr=un(h.dr).filter(i=>Number.isInteger(i)&&i>=0&&i<6);b.gl=N(h.gl,0,1e7);b.sh=N(h.sh,0,9999);for(const k in b.st)b.st[k]=N(h.st?.[k],c.st[k],30,c.st[k]);b.w=W(h.w);b.bag=(Array.isArray(h.bag)?h.bag:[]).slice(0,6).map(W);
  const ok=a=>[...new Set(Array.isArray(a)?a:[])].filter(k=>typeof k=='string'&&Object.hasOwn(CHARMS,k));b.ch=ok(h.ch);b.home=N(h.home,0,6);b.eq=ok(h.eq).filter(k=>b.ch.includes(k)).slice(0,slots(b));LEARN[h.cls].forEach((x,i)=>{if(x.includes(h.lr?.[i])){b.lr[i]=h.lr[i];if(!b.sk.includes(h.lr[i]))b.sk.push(h.lr[i])}});b.mx=N(h.mx,3,6);b.sips=N(h.sips,0,b.mx);return b}catch(e){return null}}
 // One dream from each lord, however often you help friends beat them
 const dreamt=(p,i)=>p.ars.includes(DREAMS[i].ar)||p.ch.includes(DREAMS[i].ch)||[p.w,...p.bag].some(w=>w.tr==DREAMS[i].tr);
@@ -105,8 +105,8 @@ export function step(S,a){const ev=[],P=hero(S);if(!a||!P)return null;if(a.i!=nu
   gain(S,P,(big?38:7+rnd(S)*2)*T*Math.max(.4,f),ev);if(f)xp(S,(big?22:4)*f,ev);if(DROP[k]&&(big||rnd(S)<.62))giveMat(P,DROP[k],big?3:1,ev);
   if(big&&a.id&&!a.tale)S.o.done['big'+a.id]=1;if(big&&!seen){P.sh++;ev.push({e:'shard',to:P.id,n:1});rnd(S)<.5?giveWeapon(S,P,1,ev):giveCharm(S,P,ev)}else if(!seen){if(rnd(S)<.09){P.sh++;ev.push({e:'shard',to:P.id,n:1})}if(rnd(S)<.035)giveWeapon(S,P,0,ev)}
   if(!S.sync)deed(S,'foe',ev,k);if(a.tale&&S.tales[a.tale]?.q&&!S.tales[a.tale].q.done){const q=S.tales[a.tale].q;q.done=1;ev.push({e:'job',t:q.t,n:tale(a.tale).n});xp(S,14,ev)}return ev}
- case'chest':{if(S.o.done[a.id])return null;S.o.done[a.id]=1;const x=rnd(S);gain(S,P,22*tier(S),ev);if(x<.4)giveWeapon(S,P,1,ev);else if(x<.65)giveCharm(S,P,ev);else{P.sh+=2;ev.push({e:'shard',to:P.id,n:2});for(let i=0;i<4;i++)giveMat(P,pick(S,Object.keys(MATS)),1,ev)}ev.push({e:'chest'});return ev}
- case'herb':if(S.o.done[a.id]||!MATS[a.k])return null;S.o.done[a.id]=1;giveMat(P,a.k,2,ev);return ev;
+ case'chest':{if(S.o.done[a.id])return null;S.o.done[a.id]=1;if(/^trunk/.test(a.id)){gain(S,P,9*tier(S),ev);giveMat(P,pick(S,Object.keys(MATS)),2,ev);giveMat(P,pick(S,Object.keys(MATS)),1,ev);if(rnd(S)<.2){P.sh++;ev.push({e:'shard',to:P.id,n:1})}ev.push({e:'chest'});return ev}const x=rnd(S);gain(S,P,22*tier(S),ev);if(x<.4)giveWeapon(S,P,1,ev);else if(x<.65)giveCharm(S,P,ev);else{P.sh+=2;ev.push({e:'shard',to:P.id,n:2});for(let i=0;i<4;i++)giveMat(P,pick(S,Object.keys(MATS)),1,ev)}ev.push({e:'chest'});return ev}
+ case'herb':if(S.o.done[a.id]||a.k!='gl'&&!MATS[a.k])return null;S.o.done[a.id]=1;a.k=='gl'?gain(S,P,5*tier(S),ev):giveMat(P,a.k,/^bit/.test(a.id)?1:2,ev);return ev;
  case'lamp':if(S.o.lamps.includes(a.i))return null;S.o.lamps.push(a.i);xp(S,16,ev);addLore(S,ev);ev.push({e:'lamp',i:a.i,n:S.o.lamps.length});return ev;
  case'die':{const k=has(P,'coin')?Math.floor(P.gl/2):0,g=P.gl-k;P.gl=k;S.grave=g>0?{x:a.x,z:a.z,gl:g}:null;S.deaths++;if(a.lord)S.tries=(S.tries||0)+1;S.phase='world';P.bless=0;return[{e:'dead',n:g}]}
  case'steal':gain(S,P,4*tier(S),ev);return ev;
