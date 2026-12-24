@@ -1,27 +1,25 @@
 # Rest a While
 
-**[Play it at restawhile.web.app](https://restawhile.web.app)**
+A turn-based journey through a land that forgot how to sleep. D&D dice, souls-like dodges and strange roads, alone or with up to four friends.
 
-A cozy pixel souls-like that runs in a web browser and installs on a phone. Make a character, explore random regions, rest at campfires, and face lords with silly names. Up to four people can play together with a five-letter code.
+Play it free: https://restawhile.web.app
 
-- **Fight:** seven weapon types, class moves, parries, nine kinds of foe, wandering champions and five lords, with a map that fills in as you explore.
-- **Unwind:** fish, cook meals, bond with a companion and decorate your camp.
-- **Together:** parties by code or from your friends list, plus a daily challenge with a leaderboard that never shows strangers your name.
-- **iPhone:** open the site in Safari, tap Share, then Add to Home Screen.
-- **Free to run:** plain HTML, CSS and JavaScript, no server of its own. Players' phones talk directly to each other using [PeerJS](https://peerjs.com) (MIT license), which also runs the free service that introduces them.
-- **Saves** stay on each player's device. Players can also make a free account (email and password) to keep progress online and move between devices.
+## How it works
 
-| File | What it does |
-|---|---|
-| `index.html` | The whole game: art, sound, combat and co-op |
-| `build.sh`, `firebase.json` | Gather the website's files and publish them with `firebase deploy --only hosting` |
-| `config.js` | Which Firebase project holds the online saves |
-| `firestore.rules` | Lets each player reach only their own save |
-| `tests/` | Checks of accounts, saves and co-op |
-| `sw.js` | Lets the game open without a signal |
-| `manifest.webmanifest` | Name and icon for the installed app |
-| `peerjs.min.js` | PeerJS 1.5.5, used for playing together |
+- **The rules** are in `src/engine.js`. They have no screens, clock or hidden randomness, so the same choices always give the same game.
+- **The world** (lands, foes, lords, events, skills) is plain data in `src/data.js`.
+- **The 3D stage** is `src/stage.js`, built on three.js.
+- **Playing together** sends only each player's choices, in order, through Firestore. Every phone plays them through the same rules. Friends are matched to the host's level.
+- **Accounts and saves** use Firebase Authentication and Firestore. `firestore.rules` lets each player reach only their own save.
+- **Balance** is checked by simulated players: `node src/bot.mjs 60 poor,avg,good`.
 
-The fonts are Pixelify Sans and Jersey 15 (SIL Open Font License).
+## Build
 
-The game was first called Side Quest, so this project's address and some internal names still say so.
+```
+npm i three firebase esbuild
+npx esbuild src/main.js --bundle --splitting --format=esm --minify --target=safari15 --outdir=. --entry-names=app --chunk-names=part-[name]
+```
+
+## Credits
+
+Characters, animations and scenery are by [Kay Lousberg (KayKit)](https://www.kaylousberg.com), released under CC0. Fonts are Grenze Gotisch and Alegreya Sans, under the SIL Open Font License. 3D by three.js (MIT).

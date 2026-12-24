@@ -39,7 +39,7 @@
         ]
       },
       {
-        "source": "**/*.@(woff2|png)",
+        "source": "**/*.@(woff2|png|glb)",
         "headers": [
           {
             "key": "Cache-Control",
