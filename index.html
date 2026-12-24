@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Side Quest</title>
+<title>Rest a While</title>
 <meta name="description" content="A cozy pixel souls-like you can play alone or with friends.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Side Quest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rest a While">
 <meta name="theme-color" content="#241c3d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
@@ -29,16 +29,17 @@ b,strong{font-weight:400;color:var(--cream)}
 </style>
 </head>
 <body>
-<canvas id="cv" aria-label="Side Quest game view"></canvas>
+<canvas id="cv" aria-label="Rest a While game view"></canvas>
 
 <style>
 #title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(max(5vh,20px) + env(safe-area-inset-top,0px)) 20px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none}
-#title h1{font-family:"Pixelify Sans",monospace;font-weight:600!important;margin:0;font-size:clamp(56px,17vw,104px);line-height:.9;font-weight:400;color:var(--cream);text-shadow:0 4px 0 #6d3a62,0 8px 0 rgba(36,28,61,.55)}
+#title h1{font-family:"Pixelify Sans",monospace;font-weight:600!important;margin:0;font-size:clamp(46px,14vw,100px);line-height:.9;font-weight:400;color:var(--cream);text-shadow:0 4px 0 #6d3a62,0 8px 0 rgba(36,28,61,.55)}
 #title p{margin:12px 0 0;font-size:24px;color:#ffe3cf;text-shadow:0 2px 0 #4a2e5c}
+@media(min-width:600px){#title p{display:inline-block;padding:4px 14px;background:rgba(36,28,61,.78)}}
 #title nav{display:grid;gap:10px;width:min(300px,100%);pointer-events:auto}
 </style>
 <main id="title">
-  <div><h1>Side Quest</h1><p>Rest a while. The realm can wait.</p></div>
+  <div><h1>Rest a While</h1><p>The realm can wait.</p></div>
   <nav><button id="cont" class="go" hidden>Continue</button><button id="new" class="go">New journey</button><button id="duo">Play together</button><button id="acc" hidden>Save online</button><button id="get" hidden>Put it on your Home Screen</button></nav>
 </main>
 
@@ -590,7 +591,7 @@ const open={
    const asks=all.filter(f=>!f.ok&&f.by!=me),sent=all.filter(f=>!f.ok&&f.by==me);
    el.innerHTML=(asks.length?'<h3>Requests</h3>'+asks.map(f=>item(f.from||'Traveler','wants to be friends','<div class="row">'+B('yes','Accept',f.id,'go')+B('no','No',f.id)+'</div>')).join(''):'')+(ok.length?'<h3>Your friends</h3>'+ok.sort((a,b)=>(b.h.at||0)-(a.h.at||0)).map(({f,h})=>{const on=now-(h.at||0)<150000,pt=on&&/^[A-Z]{5}$/.test(h.party||'');return item(h.name||(f.by==me?f.to:f.from),`${h.lv?`Level ${h.lv} ${CLS[Object.hasOwn(CLS,h.cls)?h.cls:'knight'].n}. `:''}${pt?'Hosting now':on?'Online':'Away'}`,'<div class="row">'+(pt&&!net.role?B('join','Join',h.party,'go'):'')+B('rm','Remove',f.id)+'</div>')}).join(''):'<p>No friends yet. Trade codes with someone.</p>')+(sent.length?'<h3>Waiting for an answer</h3>'+sent.map(f=>item(f.to||'Traveler','Request sent',B('no','Cancel',f.id))).join(''):'')})().catch(e=>{if(el.isConnected)el.innerHTML=`<p>${esc(e.msg||'Could not load friends right now.')}</p>`})},
  party(msg=''){const code=net.code||'',ls=[...net.pl.values()];
-  if(net.role){panel(`<h2>Playing together</h2>${net.role=='host'?`<p>Friends tap Play together, then type this code:</p><p style="font-size:44px;letter-spacing:.12em;color:#ffd0a6;margin:4px 0;user-select:text;-webkit-user-select:text">${code}</p><p>Keep the game open on your screen. If you leave it, everyone pauses.</p>`:'<p>You are visiting a friend. Everything you earn is yours to keep.</p>'}<h3>Party</h3>${item(S.L.name+' (you)',`Level ${S.lv} ${CLS[S.L.cls].n}`,'')}${ls.map(q=>item(q.L.name,`Level ${q.lv} ${CLS[q.L.cls].n}`,'')).join('')}<div class="end">${net.role=='host'?B('share','Send the code'):''}${cloudOn&&net.role=='host'?B('fr','Friends list'):''}${B('bye','Leave the party')}${B('x','Play','','go')}</div>`,{x:close,fr:()=>open.friends(),bye:()=>{const was=net.role;netLeave();if(was=='guest')camp();else close()},share:()=>{const text=`Join me in Side Quest! Code: ${net.code} ${location.href.split('#')[0]}`;(navigator.share?navigator.share({text}):navigator.clipboard.writeText(text).then(()=>toast('Copied'))).catch(()=>{})}});return}
+  if(net.role){panel(`<h2>Playing together</h2>${net.role=='host'?`<p>Friends tap Play together, then type this code:</p><p style="font-size:44px;letter-spacing:.12em;color:#ffd0a6;margin:4px 0;user-select:text;-webkit-user-select:text">${code}</p><p>Keep the game open on your screen. If you leave it, everyone pauses.</p>`:'<p>You are visiting a friend. Everything you earn is yours to keep.</p>'}<h3>Party</h3>${item(S.L.name+' (you)',`Level ${S.lv} ${CLS[S.L.cls].n}`,'')}${ls.map(q=>item(q.L.name,`Level ${q.lv} ${CLS[q.L.cls].n}`,'')).join('')}<div class="end">${net.role=='host'?B('share','Send the code'):''}${cloudOn&&net.role=='host'?B('fr','Friends list'):''}${B('bye','Leave the party')}${B('x','Play','','go')}</div>`,{x:close,fr:()=>open.friends(),bye:()=>{const was=net.role;netLeave();if(was=='guest')camp();else close()},share:()=>{const text=`Join me in Rest a While! Code: ${net.code} ${location.href.split('#')[0]}`;(navigator.share?navigator.share({text}):navigator.clipboard.writeText(text).then(()=>toast('Copied'))).catch(()=>{})}});return}
   panel(`<h2>Play together</h2><p>Up to four travelers. Everyone keeps their own level, loot and quests.</p>${msg?`<p style="color:#ffb29a">${esc(msg)}</p>`:''}<h3>Start a party</h3><p>You lead the way, and friends come to your world.</p><div class="end">${B('host','Host','','go')}${cloudOn?B('fr','Friends list'):''}</div><h3>Join with a code</h3><input id="code" maxlength="5" placeholder="Code" aria-label="Party code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><div class="end">${B('join','Join')}${B('x','Not now')}</div>`,{host:netHost,fr:()=>open.friends(),join:()=>netJoin($('code').value),x:close})},
  maker(start){
   const L=look,row=(k,o)=>`<div class="row">${Object.entries(o).map(([v,n])=>B('set',n,k+'|'+v,L[k]==v?'on':'')).join('')}</div>`,sw=(k,a,n)=>`<h3>${n}</h3><div class="row">${a.map((c,i)=>`<button data-a="set" data-v="${k}|${c}" class="sw ${L[k]==c?'on':''}" style="background:${c}" aria-label="${n} ${i+1}"></button>`).join('')}</div>`;
@@ -788,7 +789,7 @@ function account(msg='',up=true,mail=''){
       now:async()=>{S=S||load();if(S){await busy;await push()}account(clash?'':S&&S.at!==acct?.at?syncNote:'Saved online.')},x:back,
       out:async()=>{S=S||load();if(S){await busy;await push();if(clash)return account();if(S.at!==acct?.at)return account('Could not save online, so you are still signed in. Try again with a better connection.')}netLeave();acct=null;tokn=null;keepAcct();S=null;lastJ='';try{localStorage.removeItem(KEY)}catch(e){}toTitle()},
       del:()=>panel(`<h2>Delete your account?</h2><p>This removes your email and your online save for good. The journey on this device stays here.</p><div class="end">${B('yes','Delete it')}${B('no','Keep my account','','go')}</div>`,{no:()=>account(),yes:async()=>{const old=acct;try{await busy;S=S||load();const id=await token();await forget();await store({method:'DELETE'});acct.ut='';acct.at=0;keepAcct();await post('delete',{idToken:id});acct=null;tokn=null;keepAcct();account('Your account is deleted.')}catch(e){account(e.msg)}}})});return}
-  panel(`<h2>${up?'Create an account':'Welcome back'}</h2><p>${up?'Keep your progress safe and play on any device.':'Sign in to load your journey.'}</p>${err}<form id="af"><label for="em">Email</label><input id="em" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(mail)}"><label for="pw">Password</label><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}"><button class="go" style="width:100%">${up?'Create account':'Sign in'}</button></form><div class="end">${B('flip',up?'I already have an account':'Create an account instead')}${up?'':B('forgot','Forgot password')}${B('x','Back')}</div>${up?'<p style="font-size:18px">Side Quest keeps your email, your game save, your friends list and your challenge times. Friends you accept see your character’s name, level and party. Nobody else sees your email. You can delete your account any time.</p>':''}`,{
+  panel(`<h2>${up?'Create an account':'Welcome back'}</h2><p>${up?'Keep your progress safe and play on any device.':'Sign in to load your journey.'}</p>${err}<form id="af"><label for="em">Email</label><input id="em" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(mail)}"><label for="pw">Password</label><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}"><button class="go" style="width:100%">${up?'Create account':'Sign in'}</button></form><div class="end">${B('flip',up?'I already have an account':'Create an account instead')}${up?'':B('forgot','Forgot password')}${B('x','Back')}</div>${up?'<p style="font-size:18px">Rest a While keeps your email, your game save, your friends list and your challenge times. Friends you accept see your character’s name, level and party. Nobody else sees your email. You can delete your account any time.</p>':''}`,{
     flip:()=>account('',!up,$('em').value),x:back,forgot:async()=>{const m=$('em').value.trim();if(!m)return account('Type your email first, then tap Forgot password.',false);try{await post('sendOobCode',{requestType:'PASSWORD_RESET',email:m})}catch(e){if(e.code!='EMAIL_NOT_FOUND')return account(e.msg,false,m)}account('If that email has an account, a reset link is on its way. Check spam too.',false,m)}});
   $('af').addEventListener('submit',async e=>{e.preventDefault();const m=$('em').value.trim(),p=$('pw').value,b=$('af').querySelector('button');if(b.disabled)return;b.disabled=true;b.textContent='One moment';
     try{const j=await post(up?'signUp':'signInWithPassword',{email:m,password:p,returnSecureToken:true});acct={uid:j.localId,email:j.email,rt:j.refreshToken,ut:'',at:0};tokn={id:j.idToken,till:Date.now()+3e6};keepAcct();
@@ -836,7 +837,12 @@ function tick(dt){if(fg)fishStep(dt);if(stop>0){stop-=dt;dt*=.08}step(dt);if(W&&
   const p=$('pv');if(p){const x=p.getContext('2d');x.clearRect(0,0,30,33);x.fillStyle='#5d8a5a';x.fillRect(0,25,30,8);const k=['down','side','up','side'][(time/1.1|0)%4],im=hero[k+(1+(time*5|0)%2)];x.save();if((time/1.1|0)%4==3){x.translate(30,0);x.scale(-1,1)}x.drawImage(im,6,8);x.restore()}}
 window.SQ={get run(){return run},get fg(){return fg},parry,skill,startDaily,mkArm,net,get arena(){return arena},get s(){return S},get p(){return P},get w(){return W},get en(){return En},get mode(){return mode},tick,region,camp,strike,roll,open};
 const hot=window.claude?.hot;
-const boot=d=>{if(d?.S?.L){S=d.S;save()}toTitle();S=null;first=pull().then(()=>{if(mode=='title')toTitle()});requestAnimationFrame(frame)};
+const boot=d=>{arrive();if(d?.S?.L){S=d.S;save()}toTitle();S=null;if(old){requestAnimationFrame(frame);return moving()}first=pull().then(()=>{if(mode=='title')toTitle()});requestAnimationFrame(frame)};
+const NEW=window.SQ_HOME||'',old=NEW&&location.origin!==NEW&&/github\.io$/.test(location.hostname);
+function moving(){const go=()=>{let h='';try{const d=load();if(d)h='#move='+btoa(unescape(encodeURIComponent(JSON.stringify(d))))}catch(e){}location.href=NEW+'/'+h};
+  $('title').hidden=true;panel(`<h2>We moved!</h2><p>Side Quest is now called Rest a While, and it has its own website:</p><p style="color:#ffd0a6">${esc(NEW.replace('https://',''))}</p><p>${load()?'Your journey comes with you.':'Your account works there too.'} If you put the game on your Home Screen, add it again from the new site and delete this one.</p><div class="end">${B('go','Take me there','','go')}</div>`,{go})}
+/* a journey arriving from the old address */
+function arrive(){const m=location.hash.match(/^#move=([\w+/=%]+)$/);if(!m)return;history.replaceState(null,'',location.pathname);try{const d=okSave(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))));if(d&&!load()){localStorage.setItem(KEY,JSON.stringify(d));setTimeout(()=>toast('Your journey made it here'),600)}}catch(e){}}
 try{hot?.snapshot?.(()=>({S:S||load()}))}catch(e){}
 if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

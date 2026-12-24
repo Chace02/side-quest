@@ -1,4 +1,6 @@
-# Side Quest
+# Rest a While
+
+**[Play it at restawhile.web.app](https://restawhile.web.app)**
 
 A cozy pixel souls-like that runs in a web browser and installs on a phone. Make a character, explore random regions, rest at campfires, and face lords with silly names. Up to four people can play together with a five-letter code.
 
@@ -12,6 +14,7 @@ A cozy pixel souls-like that runs in a web browser and installs on a phone. Make
 | File | What it does |
 |---|---|
 | `index.html` | The whole game: art, sound, combat and co-op |
+| `build.sh`, `firebase.json` | Gather the website's files and publish them with `firebase deploy --only hosting` |
 | `config.js` | Which Firebase project holds the online saves |
 | `firestore.rules` | Lets each player reach only their own save |
 | `tests/` | Checks of accounts, saves and co-op |
@@ -20,3 +23,5 @@ A cozy pixel souls-like that runs in a web browser and installs on a phone. Make
 | `peerjs.min.js` | PeerJS 1.5.5, used for playing together |
 
 The fonts are Pixelify Sans and Jersey 15 (SIL Open Font License).
+
+The game was first called Side Quest, so this project's address and some internal names still say so.
