@@ -1,5 +1,5 @@
 // Rest a While: the world. Everything here is original to this game.
-export const STATS={vig:['Vigor','How much you can take'],mig:['Might','Heavy blows, lifting, breaking'],gra:['Grace','Quick hands, critical hits, acting first'],wit:['Wits','Spells, lore, noticing things'],hrt:['Heart','Healing, courage, talking people round']};
+export const STATS={vig:['Vigor','How much you can take'],mig:['Might','Heavy blows, lifting, breaking'],gra:['Grace','Quick hands, critical hits, stamina'],wit:['Wits','Spells, lore, noticing things'],hrt:['Heart','Healing, courage, talking people round']};
 export const CLS={
  knight:{n:'Knight',d:'Shield, patience, and an oath nobody released you from.',how:'Shield and guard',main:'mig',st:{vig:14,mig:14,gra:10,wit:8,hrt:12},sk:['bash','oath'],grow:['mig','vig','hrt'],die:[1,8],types:['Sword','Longsword','Mace']},
  brute:{n:'Woodcutter',d:'You came to clear a road. The road kept going.',how:'Big, slow, heavy hits',main:'mig',st:{vig:15,mig:16,gra:9,wit:8,hrt:10},sk:['cleave','heartwood'],grow:['mig','vig','gra'],die:[1,10],types:['Axe','Greataxe','Maul']},
@@ -15,46 +15,46 @@ export const SK={
  bash:{n:'Shield Bash',c:2,tg:'foe',dc:[1,8],m:'mig',p:15,d:'Light damage, badly shakes balance',a:'bash'},
  oath:{n:'Oath',s:'Ward for everyone',c:1,tg:'party',ward:[5,'hrt'],d:'Everyone gains a ward that soaks damage',a:'cast'},
  sweep:{n:'Sweeping Cut',c:2,tg:'foes',dc:[1,8],m:'mig',p:5,d:'Hits every foe',a:'spin'},
- challenge:{n:'Challenge',s:'Foes go for you. Gain a ward',c:1,tg:'self',taunt:2,ward:[5,'vig'],d:'Foes go for you for 2 rounds. Gain a ward',a:'cheer'},
- sunder:{n:'Sunder',c:2,tg:'foe',w:1,p:8,mark:3,d:'Weapon hit. They take a third more damage for 3 turns',a:'heavy'},
- rally:{n:'Rally',c:2,tg:'others',stam:1,heal:[1,6,'hrt'],d:'The others heal a little and gain 1 stamina',a:'cheer'},
+ challenge:{n:'Challenge',s:'Foes go for you. Gain a ward',c:1,tg:'self',taunt:2,ward:[5,'vig'],d:'Foes go for you. Gain a ward',a:'cheer'},
+ sunder:{n:'Sunder',c:2,tg:'foe',w:1,p:8,mark:3,d:'Weapon hit. They take a third more damage for a while',a:'heavy'},
+ rally:{n:'Rally',c:2,tg:'others',stam:1,heal:[1,6,'hrt'],d:'Everyone near heals a little and gains 1 Focus',a:'cheer'},
  lastlight:{n:'Last Light',c:4,tg:'foe',dc:[4,8],m:'mig',p:20,d:'Everything you have, in one swing',a:'heavy'},
  cleave:{n:'Cleave',c:2,tg:'foes',dc:[1,8],m:'mig',p:6,d:'Hits every foe',a:'spin'},
- heartwood:{n:'Heartwood',s:'Costs 3 health, hit harder',c:1,tg:'self',rage:3,hurt:3,d:'Lose 3 health. Hit a third harder for 3 turns',a:'cheer'},
+ heartwood:{n:'Heartwood',s:'Costs health, hit harder',c:1,tg:'self',rage:3,hurt:3,d:'Lose a little health. Hit a third harder for a while',a:'cheer'},
  fell:{n:'Fell',c:3,tg:'foe',dc:[3,8],m:'mig',p:14,d:'A slow, enormous chop',a:'heavy'},
  bark:{n:'Barkskin',c:1,tg:'self',ward:[8,'vig'],d:'A thick ward for yourself',a:'cast'},
  stump:{n:'Stump',c:2,tg:'foe',w:1,p:16,slow:1,d:'Weapon hit at the knees. Shakes balance hard',a:'heavy'},
- secondwind:{n:'Second Wind',c:1,tg:'self',heal:[2,6,'vig'],once:1,d:'Heal yourself. Once a fight',a:'cheer'},
+ secondwind:{n:'Second Wind',c:1,tg:'self',heal:[2,6,'vig'],once:1,d:'Heal yourself. Slow to come back',a:'cheer'},
  timber:{n:'Timber',c:4,tg:'foes',dc:[3,8],m:'mig',p:14,d:'The whole tree comes down on everyone',a:'spin'},
  twin:{n:'Twin Cuts',c:2,tg:'foe',w:.75,hits:2,p:3,bleed:2,d:'Two fast cuts that leave a bleed',a:'dual'},
  vanish:{n:'Vanish',s:'Hide. Next hit is critical',c:1,tg:'self',hide:1,d:'Foes lose sight of you. Your next hit is critical',a:'dodge'},
  venom:{n:'Nightshade',c:1,tg:'foe',bleed:4,p:2,dc:[1,4],m:'gra',d:'A small nick and a lot of poison',a:'throw'},
  knives:{n:'Fan of Knives',c:2,tg:'foes',dc:[1,6],m:'gra',p:3,bleed:1,d:'Hits every foe and leaves them bleeding',a:'throw'},
  trip:{n:'Trip',c:1,tg:'foe',dc:[1,4],m:'gra',p:14,d:'Little damage, big stumble',a:'dodge'},
- pocket:{n:'Pick Pocket',c:1,tg:'foe',dc:[1,4],m:'gra',p:1,steal:1,once:1,d:'Lift some glimmers mid-fight. Once a fight',a:'stab'},
+ pocket:{n:'Pick Pocket',c:1,tg:'foe',dc:[1,4],m:'gra',p:1,steal:1,once:1,d:'Lift some glimmers mid-fight',a:'stab'},
  thousand:{n:'Thousand Feathers',c:4,tg:'foe',w:.8,hits:5,p:3,d:'Five cuts before they blink',a:'dual'},
  ember:{n:'Ember',c:2,tg:'foe',dc:[2,6],m:'wit',p:5,burn:2,d:'Fire that keeps burning',a:'cast'},
  mend:{n:'Mend',c:2,tg:'ally',heal:[2,6,'hrt'],d:'Heal yourself or a friend',a:'raise'},
  frost:{n:'Hoarfrost',c:2,tg:'foes',dc:[1,6],m:'wit',p:7,chill:1,d:'Hits every foe and makes them hit softer',a:'cast'},
  veil:{n:'Moth Veil',s:'Bigger ward for everyone',c:2,tg:'party',ward:[6,'wit'],d:'Moths settle on everyone and soak damage',a:'raise'},
  drowse:{n:'Lullaby',c:2,tg:'foe',dc:[1,4],m:'wit',p:20,d:'The kindest spell. Shakes them to their knees',a:'raise'},
- tea:{n:'Strong Tea',s:'Heal and cleanse everyone',c:1,tg:'party',heal:[1,6,'hrt'],once:1,cleanse:1,d:'Heals everyone and clears what ails them. Once a fight',a:'raise'},
+ tea:{n:'Strong Tea',s:'Heal and cleanse everyone',c:1,tg:'party',heal:[1,6,'hrt'],once:1,cleanse:1,d:'Heals everyone and clears what ails them. Slow to come back',a:'raise'},
  starfall:{n:'Starfall',c:4,tg:'foes',dc:[3,8],m:'wit',p:12,d:'You remember where the stars were. Down they come',a:'cast'},
  flourish:{n:'Flourish',c:1,tg:'foe',w:.7,p:4,edge:1,d:'A light cut that adds 1 Edge'},
  lastword:{n:'Last Word',c:2,tg:'foe',w:1.1,p:8,spend:.38,s:'Spends all your Edge',d:'Spends all Edge. Each point adds over a third more damage',a:'heavy'},
  lunge:{n:'Lunge',c:2,tg:'foe',w:1.35,p:12,edge:1,d:'A long reach that shakes balance and adds 1 Edge',a:'stab'},
  poiseup:{n:'Still Water',c:1,tg:'self',edge:2,ward:[4,'gra'],s:'2 Edge and a ward',d:'Breathe out. Gain 2 Edge and a small ward',a:'cheer'},
- riposte:{n:'Riposte',c:1,tg:'self',rip:1,s:'Your counters hit hard',d:'Until your next turn, parries and clean dodges both strike back hard',a:'cast'},
+ riposte:{n:'Riposte',c:1,tg:'self',rip:1,s:'Your counters hit hard',d:'For a few seconds, parries and clean dodges both strike back hard',a:'cast'},
  whirl:{n:'Turning Leaf',c:2,tg:'foes',w:.75,p:6,edge:1,d:'Hits every foe and adds 1 Edge',a:'spin'},
  onecut:{n:'One Cut',c:3,tg:'foe',w:1.6,p:12,spend:.55,s:'Spends all your Edge',d:'Spends all Edge. Each point adds more than half again',a:'heavy'},
  snare:{n:'Snare',c:1,tg:'self',trap:1,s:'Bites the next attacker',d:'Set a trap. The next foe to attack you takes heavy damage and stumbles',a:'throw'},
  pin:{n:'Pinning Shot',c:2,tg:'foe',w:1,p:8,chill:1,rng:1,d:'A weapon shot that makes them hit softer'},
  volley:{n:'Volley',c:2,tg:'foes',w:.7,p:4,rng:1,d:'An arrow for every foe'},
  firesnare:{n:'Fire Snare',c:2,tg:'self',trap:2,s:'Two traps, set at once',d:'Set two traps at once',a:'throw'},
- hawk:{n:'Hawk Eye',c:1,tg:'foe',dc:[1,4],m:'gra',mark:3,p:2,rng:1,d:'A small hit. They take a third more damage for 3 turns'},
+ hawk:{n:'Hawk Eye',c:1,tg:'foe',dc:[1,4],m:'gra',mark:3,p:2,rng:1,d:'A small hit. They take a third more damage for a while'},
  tarpit:{n:'Tar',c:2,tg:'foes',dc:[1,4],m:'wit',p:12,chill:1,rng:1,d:'Little damage, but every foe stumbles and hits softer'},
  longshot:{n:'Long Shot',c:4,tg:'foe',w:2.6,p:16,rng:1,d:'One arrow. You have been saving it'},
- call:{n:'Call a Husk',c:1,tg:'self',pal:1,s:'Fights beside you',d:'A husk shuffles up. It hits a foe every turn and may take a blow for you',a:'raise'},
+ call:{n:'Call a Husk',c:1,tg:'self',pal:1,s:'Fights beside you',d:'A husk shuffles up. It fights beside you and draws foes away',a:'raise'},
  sap:{n:'Drowsy Touch',c:1,tg:'foe',dc:[1,8],m:'wit',p:6,leech:.5,d:'They get sleepy. You get half the damage back as health'},
  crowd:{n:'Everybody Up',c:3,tg:'self',pal:2,s:'Two husks at once',d:'Two husks answer at once',a:'raise'},
  cushion:{n:'Pillow Fort',c:1,tg:'party',ward:[4,'wit'],perpal:2,s:'Ward, more for each husk',d:'A ward for everyone, bigger for each husk with you',a:'cast'},
@@ -67,14 +67,32 @@ export const LEARN={knight:[['sweep','challenge'],['sunder','rally'],['lastlight
 export const LEARN_AT=[3,7,12];
 export const TRAITS={
  bleed:{n:'Weeping',d:'Strikes leave a small bleed'},burn:{n:'Smouldering',d:'Strikes set a small burn'},leech:{n:'Thirsty',d:'Heal 1 when a strike lands'},
- poise:{n:'Leaden',d:'Strikes shake balance much harder'},keen:{n:'Keen',d:'Critical on 18 or higher'},glim:{n:'Gilded',d:'A quarter more glimmers'},ward:{n:'Vigilant',d:'Start each fight with a ward'},plain:{n:'Honest',d:'Hits a little harder. No tricks'}
+ poise:{n:'Leaden',d:'Strikes shake balance much harder'},keen:{n:'Keen',d:'Critical hits come far more often'},glim:{n:'Gilded',d:'A quarter more glimmers'},ward:{n:'Vigilant',d:'Set out from each fire with a ward'},plain:{n:'Honest',d:'Hits a little harder. No tricks'},
+ hunt:{n:'First Blood',d:'A third more damage to foes above two thirds health',lord:1},toll:{n:'Tolling',d:'Every third strike rings out and hits every foe',lord:1},drill:{n:'Drilled',d:'The last strike of a combo hits half again as hard',lord:1},
+ echo:{n:'Copied Out',d:'A strike has a one in four chance to happen twice',lord:1},reap:{n:'Reaping',d:'Strikes burn, and a kill gives back 1 Focus',lord:1},noon:{n:'High Noon',d:'Critical hits come often, and heal you',lord:1}
 };
+// Armour. red: share of every blow it soaks. c: what it costs to make
+export const ARMOUR={
+ coat:{n:'Quilted Coat',d:'Soaks 7% of every blow',red:.07,c:{thread:5,herb:1}},
+ mail:{n:'Watchman\'s Mail',d:'Soaks 13% of every blow, but rolls cost more',red:.13,slow:3,c:{iron:7,thread:2}},
+ waxed:{n:'Waxed Cloak',d:'Soaks 6%. Bleeds, burns and chills fade twice as fast',red:.06,c:{wax:5,thread:3}},
+ hide:{n:'Staghide',d:'Soaks 10%. Your rolls cost a third less',red:.1,lord:0,l:'It still smells of wet leaves.'},
+ vest:{n:'Vespers Robe',d:'Soaks 9%. You heal slowly, all the time',red:.09,lord:1,l:'There is a hymn sewn into the hem.'},
+ wall:{n:'Shieldwall Plate',d:'Soaks 19% of every blow',red:.19,lord:2,l:'Stamped inside the collar: RELIEVED.'},
+ inked:{n:'Inkproof Robe',d:'Soaks 8%. Now and then a blow simply runs off',red:.08,lord:3,l:'Everything runs off it, including the plot.'},
+ apron:{n:'Cinder Apron',d:'Soaks 10%. Whoever hits you catches fire',red:.1,lord:4,l:'The pockets are full of apple cores.'},
+ mantle:{n:'Dusk Mantle',d:'Soaks 13%, and 2 better on every roll',red:.13,lord:5,l:'The lining is the whole night sky.'}
+};
+// What a sleeping lord leaves behind: one dream, which can become one of three things
+export const DREAMS=[
+ {tr:'hunt',pre:'Antler',ar:'hide',ch:'point'},{tr:'toll',pre:'Bell-bronze',ar:'vest',ch:'hush'},{tr:'drill',pre:'Ninth Watch',ar:'wall',ch:'order'},
+ {tr:'echo',pre:'Page-cut',ar:'inked',ch:'page'},{tr:'reap',pre:'Cinder',ar:'apron',ch:'apple'},{tr:'noon',pre:'Sunset',ar:'mantle',ch:'minute'}];
 export const CHARMS={
  moth:{n:'Moth in Amber',d:'+6 health',l:'It was looking for a night to fly in.'},
- bell:{n:'Cracked Bell',d:'Act earlier in every fight',l:'Rings before you touch it.'},
+ bell:{n:'Cracked Bell',d:'Stamina comes back a fifth faster',l:'Rings before you touch it.'},
  thread:{n:'Red Thread',d:'Parries mend you a little',l:'Tied to someone, once.'},
  coal:{n:'Warm Coal',d:'Burns you cause last longer',l:'From the first campfire. Never cooled.'},
- acorn:{n:'Iron Acorn',d:'+3 ward at the start of a fight',l:'Planted twice. Nothing grew but this.'},
+ acorn:{n:'Iron Acorn',d:'Set out from each fire with a ward',l:'Planted twice. Nothing grew but this.'},
  tooth:{n:'Wolf Tooth',d:'Bleeds you cause are deeper',l:'The wolf slept well. It asked you to say so.'},
  spoon:{n:'Bent Spoon',d:'Sips heal more',l:'Tam swears it is silver.'},
  mask:{n:'Smiling Mask',d:'+2 on every Heart roll',l:'It smiles so you do not have to.'},
@@ -82,11 +100,29 @@ export const CHARMS={
  glove:{n:'Quarry Glove',d:'+2 on every Might roll',l:'There was only ever the left one.'},
  feather:{n:'Rook Feather',d:'+2 on every Grace roll',l:'Lighter than it should be.'},
  coin:{n:'Ferryman\'s Coin',d:'Lose only half your glimmers when you fall',l:'He gave it back. He was not working today.'},
- candle:{n:'Stub of Candle',d:'Once a fight, survive a killing blow',l:'Goes out. Lights again. Goes out.'},
- knot:{n:'Sailor\'s Knot',d:'+1 stamina on your first turn',l:'Undo it and the wind comes.'},
+ candle:{n:'Stub of Candle',d:'Once between fires, survive a killing blow',l:'Goes out. Lights again. Goes out.'},
+ knot:{n:'Sailor\'s Knot',d:'1 more pip of Focus',l:'Undo it and the wind comes.'},
  mirror:{n:'Black Mirror',d:'Counters hit half again as hard',l:'You blink. It does not.'},
- pillow:{n:'Goose-down Sachet',d:'Each fight you win mends 3 health',l:'Smells like home, whichever home that was.'}
+ pillow:{n:'Goose-down Sachet',d:'Every foe you lay to rest mends you a little',l:'Smells like home, whichever home that was.'},
+ point:{n:'Antler Point',d:'Hit a quarter harder while a foe is off balance',l:'Worn smooth by a hundred years of worry.',lord:1},
+ hush:{n:'The Last Note',d:'Blocking a blow heals you',l:'You can only hear it when you stop.',lord:1},
+ order:{n:'Relief Order',d:'You drink twice as fast',l:'It says you can go home now.',lord:1},
+ page:{n:'The Torn Page',d:'Skills hit an eighth harder',l:'Let him rest. That is the whole spell.',lord:1},
+ apple:{n:'Last Apple',d:'Hit a third harder below a third of your health',l:'One polite bite taken.',lord:1},
+ minute:{n:'One More Minute',d:'Once between fires, a killing blow leaves you at a quarter health',l:'He would want you to have it.',lord:1}
 };
+// Crafting. Foes drop what they were made of; the campfire does the rest.
+export const MATS={bone:['Bone','bones'],thread:['Thread','thread'],iron:['Iron scrap','iron scraps'],wax:['Candle wax','wax'],herb:['Moonherb','moonherbs']};
+export const DROP={husk:'bone',gravehand:'bone',reader:'thread',poacher:'thread',cutpurse:'thread',ashling:'herb',lamper:'iron',sentry:'iron',stoker:'iron',paladin:'iron',acolyte:'wax',herald:'wax',inker:'herb',mimic:'iron'};
+export const ITEMS={
+ poultice:{n:'Poultice',d:'Heal over a third of your health and clear what ails you',c:{herb:2,thread:1},tg:'self'},
+ firepot:{n:'Firepot',d:'Burns every foe',c:{wax:2,bone:1},tg:'foes'},
+ chime:{n:'Bone Chime',d:'Badly shakes one foe\'s balance',c:{bone:2,iron:1},tg:'foe'},
+ smoke:{n:'Smoke Jar',d:'Foes lose sight of you. Your next hit is critical',c:{herb:1,wax:1},tg:'self'},
+ oil:{n:'Whetstone Oil',d:'Hit a third harder for a while',c:{iron:1,herb:1},tg:'self'}
+};
+export const FORGE={bleed:{bone:3,iron:2},burn:{wax:3,iron:2},leech:{herb:3,iron:2},poise:{iron:5},keen:{thread:3,iron:2},glim:{wax:2,thread:3},ward:{thread:2,wax:3}};
+export const STITCH={thread:3,wax:2,bone:2},CARRY=2;
 // Foes. hp and at are for the first land; both rise as you travel. mv: moves [name, power, beats, extra]
 // beats: seconds until each blow lands, so every foe has its own rhythm.
 const M=(n,p,b,x={})=>({n,p,b,...x});
