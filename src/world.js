@@ -1,60 +1,77 @@
 // The lands: how they are laid out. The same seed always makes the same land, on every phone.
-export const CELL=3,N=72,SIZE=N*CELL;
+export const CELL=3,N=96,SIZE=N*CELL;
 export const seeded=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),s|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
-const KEEP=['keep','library','hall'];
 // Lone things out in the open: model, how much ground it really covers, and how big to draw it
 export const LONE={wood:[['rock_A',0,0],['tree_dead_medium',.36,1.5],['gravestone',.62,.92],['rock_B',0,0]],abbey:[['gravestone',.62,.92],['grave_A',.8,.8],['grave_B',.8,.8],['gravemarker_A',.36,1.1],['rock_A',0,0],['shrine_candles',.55,1]],keep:[['barrel_large',.72,.8],['box_stacked',.92,.5],['rock_A',0,0],['keg_decorated',.9,.52]],library:[['shelf_small_candles',.45,1],['table_medium_decorated_A',.85,.82],['rock_B',0,0],['barrel_large',.72,.8]],orchard:[['tree_dead_small',.32,1.5],['barrel_large',.72,.8],['rock_B',0,0],['post_skull',.3,1.1]],hall:[['pillar_decorated',.85,.75],['column',.42,1.15],['barrel_large',.72,.8]]};
-export function makeLand(k,seed){for(let i=0;i<40;i++){const m=attempt(k,seed+i*7919);if(m)return m}throw Error('no land')}
-function attempt(k,seed){const r=seeded(seed),wall=KEEP.includes(k),g=new Uint8Array(N*N),at=(x,y)=>x>=0&&y>=0&&x<N&&y<N?g[y*N+x]:0;
- // rooms: the first fire is in the south, the lord in the north, towards the sun
- const R=[{x:N/2|0,y:N-8,r:3.4},{x:(N/2|0)+Math.round((r()-.5)*22),y:9,r:5.4}];
- for(let t=0;t<900&&R.length<20;t++){const p={x:6+r()*(N-12)|0,y:6+r()*(N-12)|0,r:3.1+r()*2.5};if(p.y<17&&Math.abs(p.x-R[1].x)<15)continue;if(R.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>10.6))R.push(p)}
- if(R.length<19)return null;const d=(a,b)=>Math.hypot(R[a].x-R[b].x,R[a].y-R[b].y),E=[],has=(a,b)=>E.some(e=>e[0]==a&&e[1]==b||e[0]==b&&e[1]==a);
- // everything but the lord is joined up, with loops, and the lord has exactly one way in
- const inn=[0],out=R.map((_,i)=>i).filter(i=>i>1);while(out.length){let b=null;for(const a of inn)for(const c of out){const q=d(a,c);if(!b||q<b[2])b=[a,c,q]}E.push(b.slice(0,2));inn.push(b[1]);out.splice(out.indexOf(b[1]),1)}
- for(let a=0;a<R.length;a++)if(a!=1){const nb=R.map((_,i)=>i).filter(i=>i!=a&&i!=1).sort((x,y)=>d(a,x)-d(a,y)).slice(0,3);for(const c of nb)if(!has(a,c)&&r()<.5&&d(a,c)<21)E.push([a,c])}
- const gate=R.map((_,i)=>i).filter(i=>i>1).sort((a,b)=>d(1,a)-d(1,b))[0];E.push([gate,1]);
- const dig=(x,y,rad)=>{for(let j=Math.floor(y-rad-1);j<=y+rad+1;j++)for(let i=Math.floor(x-rad-1);i<=x+rad+1;i++)if(i>1&&j>1&&i<N-2&&j<N-2){const q=wall?Math.max(Math.abs(i-x),Math.abs(j-y)):Math.hypot(i-x,j-y)+Math.sin(i*1.7+j*.9+seed)*.55;if(q<=rad)g[j*N+i]=1}};
- for(const[a,b]of E){const A=R[a],B=R[b],L=d(a,b),w=b==1?1.35:1.5+r()*1.2,ph=r()*6,am=b==1?0:wall?0:1.6+r()*1.8;if(wall&&b!=1){const f=r()<.5,cx=f?B.x:A.x,cy=f?A.y:B.y;for(let t=0;t<=1;t+=.5/L){dig(A.x+(cx-A.x)*t,A.y+(cy-A.y)*t,w);dig(cx+(B.x-cx)*t,cy+(B.y-cy)*t,w)}}else for(let t=0;t<=1;t+=.4/L){const s=Math.sin(t*Math.PI)*Math.sin(t*5+ph)*am;dig(A.x+(B.x-A.x)*t+(B.y-A.y)/L*s,A.y+(B.y-A.y)*t-(B.x-A.x)/L*s,w)}}
- R.forEach(q=>dig(q.x,q.y,q.r));
+// Nothing may be walled off by what was built on it
+function whole(m){const D=flood(m.nav,...cellOf(m.spots.camp0.x,m.spots.camp0.z));let n=0;for(let i=0;i<N*N;i++)if(m.nav[i]&&!m.sec[i]&&D[i]<0)n++;if(n>14||m.huts.length<4)return 0;const on=p=>{const[x,y]=cellOf(p.x,p.z);return D[y*N+x]>=0};return m.steles.length==3&&m.fish.length&&m.beat.length>2&&m.doors.every(d=>on({x:d.ox,z:d.oz}))&&['camp1','camp2','lamp0','lamp1','lamp2','low','trader'].every(k=>m.spots[k]&&on(m.spots[k]))}
+export function makeLand(k,seed){for(let i=0;i<40;i++){const m=attempt(k,seed+i*7919);if(m&&whole(m))return m}throw Error('no land')}
+// Soft noise, the same on every phone
+const vn=(x,y,s)=>{const h=(a,b)=>{let t=Math.imul(a*374761393+b*668265263+s*1274126177|0,1103515245);t^=t>>>13;t=Math.imul(t,1274126177);return((t^(t>>>16))>>>0)/4294967296},i=Math.floor(x),j=Math.floor(y),f=t=>t*t*(3-2*t),a=f(x-i),b=f(y-j);return(h(i,j)*(1-a)+h(i+1,j)*a)*(1-b)+(h(i,j+1)*(1-a)+h(i+1,j+1)*a)*b};
+// Open country. Two long ridges cross it, each with a pass somewhere and a barred door somewhere else.
+// Lakes, crags and woods lie where they like. The lord waits in a ring of rock in the north, towards the sun.
+function attempt(k,seed){const r=seeded(seed),wall=false,g=new Uint8Array(N*N).fill(1),sd=seed&1023,at=(x,y)=>x>=0&&y>=0&&x<N&&y<N?g[y*N+x]:0;
+ const R=[{x:N/2|0,y:N-13,r:3.6},{x:(N/2|0)+Math.round((r()-.5)*26),y:13,r:5.6}],L1=R[1];
+ const Y1=x=>N*.635+Math.sin(x*.075+sd)*3.4+(vn(x*.16,3,sd)-.5)*6,Y2=x=>N*.385+Math.sin(x*.063+sd*2)*3+(vn(x*.15,9,sd)-.5)*6;
+ const side=r()<.5?1:-1,pass=[N/2+side*(17+r()*14),N/2-side*(15+r()*15)].map(Math.round),door=[N/2-side*(3+r()*9),N/2+side*(4+r()*10)].map(Math.round),RY=[Y1,Y2];
+ for(let t=0;t<1600&&R.length<27;t++){const p={x:9+r()*(N-18)|0,y:9+r()*(N-18)|0,r:2.7+r()*1.6};if(p.y<23&&Math.abs(p.x-L1.x)<17)continue;if(RY.some(f=>Math.abs(p.y-f(p.x))<6))continue;if(R.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>11))R.push(p)}
+ if(R.length<25)return null;const d=(a,b)=>Math.hypot(R[a].x-R[b].x,R[a].y-R[b].y);
+ // the way in to the lord faces the nearest open ground
+ const gate=R.map((_,i)=>i).filter(i=>i>1&&R[i].y<Y2(R[i].x)).sort((a,b)=>d(1,a)-d(1,b))[0];if(gate==null)return null;
+ // lakes
+ const wx=c=>(c+.5-N/2)*CELL,lakes=[];for(let t=0;t<400&&lakes.length<3;t++){const l={x:12+r()*(N-24),y:14+r()*(N-28),r:3.6+r()*2.6,p:r()*6};if(lakes.some(o=>Math.hypot(o.x-l.x,o.y-l.y)<24)||RY.some(f=>Math.abs(l.y-f(l.x))<l.r+3.4)||R.some(q=>Math.hypot(q.x-l.x,q.y-l.y)<q.r+l.r*1.2+2.4)||Math.hypot(l.x-L1.x,l.y-L1.y)<L1.r+l.r+6)continue;lakes.push(l)}
+ if(lakes.length<2)return null;
+ const crags=[];for(let t=0;t<900&&crags.length<17;t++){const big=crags.length<3?[6.4,4.7,4.7][crags.length]:0,c={x:8+r()*(N-16),y:8+r()*(N-16),a:big||1.6+r()*2.8,b:big||1.2+r()*1.5,t:r()*3.14};if(big&&t>500)return null;if(R.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<q.r+c.a+2)||lakes.some(l=>Math.hypot(l.x-c.x,l.y-c.y)<l.r+c.a+2.4)||crags.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<o.a+c.a+3)||RY.some((f,i)=>Math.hypot(c.x-pass[i],c.y-f(pass[i]))<9||Math.hypot(c.x-door[i],c.y-f(door[i]))<8))continue;crags.push(c)}
+ const lk=(x,y)=>{let b=9;for(const l of lakes){const dx=x-l.x,dy=y-l.y,a=Math.atan2(dy,dx);b=Math.min(b,Math.hypot(dx,dy)/(l.r*(1+.16*Math.sin(a*3+l.p)+.09*Math.sin(a*5-l.p))))}return b};
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const e=Math.min(x,y,N-1-x,N-1-y),i=y*N+x;let o=e>5.2+(vn(x*.14,y*.14,sd+7)-.5)*5;for(let n=0;n<2&&o;n++){const q=Math.abs(y-RY[n](x)),w=1.75+(vn(x*.3,n*9,sd+3))*1.5;if(q<w&&Math.abs(x-pass[n])>2.6+vn(y*.5,n,sd))o=false}for(const c of crags){if(!o)break;const dx=x-c.x,dy=y-c.y,u=dx*Math.cos(c.t)+dy*Math.sin(c.t),v=dy*Math.cos(c.t)-dx*Math.sin(c.t);if((u/c.a)**2+(v/c.b)**2+(vn(x*.5,y*.5,sd+5)-.5)*.7<1)o=false}if(lk(x,y)<1)o=false;g[i]=o?1:0}
+ for(const q of R)for(let y=Math.floor(q.y-q.r-1);y<=q.y+q.r+1;y++)for(let x=Math.floor(q.x-q.r-1);x<=q.x+q.r+1;x++)if(Math.hypot(x-q.x,y-q.y)<=q.r&&x>1&&y>1&&x<N-2&&y<N-2)g[y*N+x]=1;
  // the ring around the lord's ground stays shut except for the one way in
- const L1=R[1],G=R[gate],ga=Math.atan2(G.y-L1.y,G.x-L1.x);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=Math.hypot(x-L1.x,y-L1.y);let a=Math.atan2(y-L1.y,x-L1.x)-ga;a=Math.atan2(Math.sin(a),Math.cos(a));if(q>L1.r+.4&&q<L1.r+3.2&&Math.abs(a*q)>1.7)g[y*N+x]=0;if(q<=L1.r)g[y*N+x]=1}
- // how far everything is on foot from the first fire
- const D=flood(g,R[0].x,R[0].y);if(R.some(q=>D[q.y*N+q.x]<0))return null;const far=R.map((q,i)=>[D[q.y*N+q.x],i]).filter(q=>q[1]>1&&q[1]!=gate).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
- const T=R.map(()=>'wild');T[0]='camp0';T[1]='lord';T[gate]='camp2';const c1=far[Math.floor(far.length*.42)];T[c1]='camp1';const free=far.filter(i=>i!=c1&&i!=far[0]);
+ const G=R[gate],ga=Math.atan2(G.y-L1.y,G.x-L1.x);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=Math.hypot(x-L1.x,y-L1.y);let a=Math.atan2(y-L1.y,x-L1.x)-ga;a=Math.atan2(Math.sin(a),Math.cos(a));if(q>L1.r+.4&&q<L1.r+3.2)g[y*N+x]=Math.abs(a*q)>1.7?0:1;if(q<=L1.r)g[y*N+x]=1;if(q>=L1.r+3.2&&q<L1.r+6&&Math.abs(a*q)<2.2)g[y*N+x]=1}
+ const D=flood(g,R[0].x,R[0].y);if(R.some(q=>D[q.y*N+q.x]<0))return null;for(let i=0;i<N*N;i++)if(g[i]&&D[i]<0)g[i]=0;
+ // the doors through the ridges open from the far side, and lead back towards a fire you know
+ const pre=[];for(let n=0;n<2;n++){const x=door[n],y0=Math.round(RY[n](x));let a=y0,b=y0;while(a>4&&!at(x,a))a--;while(b<N-4&&!at(x,b))b++;if(b-a<3||b-a>11||D[a*N+x]<0||D[b*N+x]<0)return null;const mid=(a+b)>>1;for(let y=a+1;y<b;y++){g[y*N+x]=1;for(const q of[-1,1])g[y*N+x+q]=0}pre.push({id:'gate'+n,x:wx(x),z:wx(mid),a:Math.atan2(0,1),fx:0,fz:-1,c:mid*N+x})}
+ const far=R.map((q,i)=>[D[q.y*N+q.x],i]).filter(q=>q[1]>1&&q[1]!=gate).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
+ const T=R.map(()=>'wild');T[0]='camp0';T[1]='lord';T[gate]='camp2';const midl=far.filter(i=>R[i].y<Y1(R[i].x)-2&&R[i].y>Y2(R[i].x)+2);if(midl.length<4)return null;const c1=midl.sort((a,b)=>Math.abs(R[a].x-door[0])-Math.abs(R[b].x-door[0]))[0];T[c1]='camp1';const free=far.filter(i=>i!=c1&&i!=far[0]);
  // three dusk lamps, as far from each other as possible
- const lamps=[];for(let n=0;n<3;n++){const b=free.filter(i=>T[i]=='wild').sort((a,b)=>score(b)-score(a))[0];T[b]='lamp'+n;lamps.push(b)}function score(i){return Math.min(D[R[i].y*N+R[i].x],...lamps.map(l=>d(i,l)*1.6),d(i,gate)*1.2+6)}
- const rest=far.filter(i=>T[i]=='wild');for(let i=rest.length-1;i>0;i--){const j=r()*(i+1)|0;[rest[i],rest[j]]=[rest[j],rest[i]]}['ev0','ev1','ev2','ev3','ev4','trader','prom0','prom1','ruin0','ruin1'].forEach((t,i)=>{if(rest[i]!=null)T[rest[i]]=t});if(rest.length<10)return null;
- const m={k,seed,g,wall,rooms:R,types:T,edges:E,gate,D};const wx=c=>(c+.5-N/2)*CELL;m.w=(x,y)=>[wx(x),wx(y)];
+ const lamps=[];for(let n=0;n<3;n++){const b=free.filter(i=>T[i]=='wild').sort((a,b)=>score(b)-score(a))[0];T[b]='lamp'+n;lamps.push(b)}function score(i){return Math.min(D[R[i].y*N+R[i].x]*.8,...lamps.map(l=>d(i,l)*1.6),d(i,gate)*1.2+6)}
+ const rest=far.filter(i=>T[i]=='wild');for(let i=rest.length-1;i>0;i--){const j=r()*(i+1)|0;[rest[i],rest[j]]=[rest[j],rest[i]]}['ev0','ev1','ev2','ev3','ev4','trader','prom0','prom1','ruin0','ruin1','town','tower','hut','ring'].forEach((t,i)=>{if(rest[i]!=null)T[rest[i]]=t});if(rest.length<14)return null;
+ // places people built on need elbow room: the village takes the widest spot, and all of them get the ground cleared a little
+ {const room=i=>Math.min(R[i].x-5,N-6-R[i].x,R[i].y-5,N-6-R[i].y,...RY.map(f=>Math.abs(R[i].y-f(R[i].x))-2.6),...lakes.map(l=>Math.hypot(l.x-R[i].x,l.y-R[i].y)-l.r*1.25)),tw=T.indexOf('town'),b=R.map((_,i)=>i).filter(i=>/^(ev|town|tower|hut|ring|wild|ruin|prom)/.test(T[i])).sort((a,b)=>room(b)-room(a))[0];if(b!=tw){T[tw]=T[b];T[b]='town'}R.forEach((q,i)=>{const w={town:5.3,tower:3.2,hut:3.2,ring:3.2}[T[i]];if(w)for(let y=Math.ceil(q.y-w);y<=q.y+w;y++)for(let x=Math.ceil(q.x-w);x<=q.x+w;x++)if(Math.hypot(x-q.x,y-q.y)<=w&&x>3&&y>3&&x<N-4&&y<N-4&&lk(x,y)>1.12&&Math.hypot(x-L1.x,y-L1.y)>L1.r+3.4)g[y*N+x]=1;if(w)q.r=Math.max(q.r,w)});const D2=flood(g,R[0].x,R[0].y);D.set(D2);for(let i=0;i<N*N;i++)if(g[i]&&D[i]<0)g[i]=0}
+ const m={k,seed,g,wall,rooms:R,types:T,edges:[],gate,D,pre,open:1};m.w=(x,y)=>[wx(x),wx(y)];
+ m.lakes=lakes.map(l=>({x:wx(l.x),z:wx(l.y),r:l.r*CELL,p:l.p}));
+ // four kinds of country in every land, each round its own heart
+ m.reg=[[N*.3,N*.82,0],[N*.72,N*.78,1],[N*.24,N*.5,2],[N*.76,N*.52,3],[N*.3,N*.2,1],[N*.72,N*.22,2]].map(([x,y,q])=>({x:wx(x+(r()-.5)*14),z:wx(y+(r()-.5)*10),k:q}));
  m.spots={};R.forEach((q,i)=>{const[x,z]=m.w(q.x,q.y);m.spots[T[i]=='wild'?'wild'+i:T[i]]={x,z,r:q.r*CELL,i}});
  {const a=ga,rr=L1.r+1.2;m.mist={x:wx(L1.x+Math.cos(a)*rr),z:wx(L1.y+Math.sin(a)*rr),a}}
  // small things to find: chests in corners, plants anywhere off the main tracks
- const cells=[];for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++)if(at(x,y)&&Math.hypot(x-L1.x,y-L1.y)>L1.r+3)cells.push([x,y]);const clear=(x,y,q)=>R.every((o,i)=>!/camp|lord|lamp|ev|trader|prom/.test(T[i])||Math.hypot(o.x-x,o.y-y)>q);
+ const cells=[];for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++)if(at(x,y)&&Math.hypot(x-L1.x,y-L1.y)>L1.r+3)cells.push([x,y]);const clear=(x,y,q)=>R.every((o,i)=>!/camp|lord|lamp|ev|trader|prom|town|tower|hut|ring/.test(T[i])||Math.hypot(o.x-x,o.y-y)>q);
  const edge=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>!at(x+a,y+b)).length;const pickN=(n,f,min)=>{const o=[];for(let t=0;t<3000&&o.length<n;t++){const c=cells[r()*cells.length|0];if(f(c)&&o.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>min))o.push(c)}return o};
- const nooks=pickN(5,c=>edge(...c)>=2&&clear(c[0],c[1],4),12);m.chests=nooks.map((c,i)=>{const[x,z]=m.w(...c);return{id:'chest'+i,x,z}});
- m.herbs=pickN(16,c=>edge(...c)>=1&&clear(c[0],c[1],2.4),5).map((c,i)=>{const[x,z]=m.w(...c);return{id:'herb'+i,x,z,k:['herb','herb','wax','bone','thread','iron'][r()*6|0]}});
+ const nooks=pickN(8,c=>edge(...c)>=1&&clear(c[0],c[1],5),13);m.chests=nooks.map((c,i)=>{const[x,z]=m.w(...c);return{id:'chest'+i,x,z}});
+ m.herbs=pickN(30,c=>clear(c[0],c[1],3.4),6).map((c,i)=>{const[x,z]=m.w(...c);return{id:'herb'+i,x,z,k:['herb','herb','wax','bone','thread','iron'][r()*6|0]}});
  // who stands where. n: how many, big: a warden
- m.packs=[];R.forEach((q,i)=>{const[x,z]=m.w(q.x,q.y),t=T[i],p=(n,big=0)=>m.packs.push({x,z,n,big,at:t,s:r()});if(/lamp/.test(t))p(2,1);else if(/ruin/.test(t))p(1+(r()<.5),1);else if(t=='wild')p(3+(r()<.4));else if(/ev|prom/.test(t)&&r()<.6)p(1+(r()<.4))});
- for(const c of pickN(11,c=>clear(c[0],c[1],5)&&D[c[1]*N+c[0]]>9,7)){const[x,z]=m.w(...c);m.packs.push({x,z,n:1+(r()<.35),big:0,at:'road',s:r()})}
+ m.packs=[];R.forEach((q,i)=>{const[x,z]=m.w(q.x,q.y),t=T[i],p=(n,big=0)=>m.packs.push({x,z,n,big,at:t,s:r()});if(/lamp/.test(t))p(2,1);else if(/ruin/.test(t))p(1+(r()<.5),1);else if(t=='town')p(4);else if(t=='tower')p(2,1);else if(t=='hut')p(2);else if(t=='wild')p(3+(r()<.4));else if(/ev|prom/.test(t)&&r()<.6)p(1+(r()<.4))});
+ for(const c of pickN(30,c=>clear(c[0],c[1],5.5)&&D[c[1]*N+c[0]]>8,6.6)){const[x,z]=m.w(...c);m.packs.push({x,z,n:1+(r()<.35),big:0,at:'road',s:r()})}
  // lone things standing in the open: something to walk around, and to hide behind
- m.solids=[];for(const c of pickN(70,c=>edge(...c)==0&&clear(c[0],c[1],2.6),3)){const[x,z]=m.w(...c);m.solids.push({x:x+(r()-.5)*1.6,z:z+(r()-.5)*1.6,r:.55+r()*.3,s:r()})}
+ m.solids=[];for(const c of pickN(84,c=>edge(...c)==0&&clear(c[0],c[1],3.2),3)){const[x,z]=m.w(...c);m.solids.push({x:x+(r()-.5)*1.6,z:z+(r()-.5)*1.6,r:.55+r()*.3,s:r()})}
  const L0=m.spots.lord,q2=seeded(seed^0x5bd1),apart=(x,z,w,l)=>l.every(o=>Math.hypot(o.x-x,o.z-z)>w);
- const spots=Object.entries(m.spots).filter(([k])=>/camp|lord|lamp|ev|trader|prom/.test(k)).map(e=>e[1]),small=[...m.chests,...m.herbs];
+ const spots=Object.entries(m.spots).filter(([k])=>/camp|lord|lamp|ev|trader|prom|town|tower|hut|ring/.test(k)).map(e=>e[1]),small=[...m.chests,...m.herbs];
  m.solids=m.solids.filter(s=>apart(s.x,s.z,s.r+2.2,small)&&apart(s.x,s.z,s.r+3.6,spots)&&apart(s.x,s.z,s.r+2.2,m.packs));
  for(const s of m.solids){const l=LONE[k],[n,w,q]=l[Math.min(l.length-1,s.s*l.length|0)];s.n=n;s.q=q||s.r*1.45*1.1;s.r=w||s.r*1.45;s.a=s.s*40}
+ // woods you can walk through: thick here, thin there
+ {const q=seeded(seed^0x77e1),T2=[];for(let t=0;t<5200&&T2.length<230;t++){const c=cells[q()*cells.length|0],w=vn(c[0]*.11,c[1]*.11,sd+31);if(w<.5||q()>(w-.42)*3.2||!clear(c[0],c[1],4.4))continue;const[X,Z]=m.w(...c),x=X+(q()-.5)*3,z=Z+(q()-.5)*3;if(field(m,x,z)<.9||T2.some(o=>Math.hypot(o.x-x,o.z-z)<3.6)||!apart(x,z,2.8,m.solids)||!apart(x,z,3,small)||!apart(x,z,3.4,m.packs)||!apart(x,z,6,spots))continue;T2.push({x,z,r:.46,s:0,tree:1,a:q()*6.28,h:q(),q:1})}m.trees=T2;m.solids.push(...T2)}
  // small trunks by the wayside: a few of the lone things turn out to be worth opening
- let tn=0;m.solids=m.solids.filter(s=>{if(tn<5&&s.s<.5&&apart(s.x,s.z,14,m.chests)){m.chests.push({id:'trunk'+tn++,x:s.x,z:s.z,small:1});return false}return true});
+ let tn=0;m.solids=m.solids.filter(s=>{if(tn<8&&!s.tree&&s.s<.5&&apart(s.x,s.z,14,m.chests)){m.chests.push({id:'trunk'+tn++,x:s.x,z:s.z,small:1});return false}return true});
  // odds and ends near where the sleepless gather
  m.packs.forEach((p,i)=>{if(p.at=='road'||/ev|prom/.test(p.at))return;for(let j=0;j<2;j++){const a=q2()*6.28,q=4.5+q2()*3.5,x=p.x+Math.cos(a)*q,z=p.z+Math.sin(a)*q;if(field(m,x,z)>.92&&apart(x,z,1.7,m.solids)&&apart(x,z,2.4,[...m.herbs,...m.chests])&&apart(x,z,4,spots))m.herbs.push({id:'bit'+i+'_'+j,x,z,k:{wood:'bone',abbey:'wax',keep:'iron',library:'wax',orchard:'bone',hall:'gl'}[k],bit:1})}});
- more(m,seed,R,T);
+ more(m,seed,R,T);build(m,seed);
  m.chests.forEach(c=>m.solids.push({x:c.x,z:c.z,r:c.small?.45:.55,s:0,id:c.id,own:1}));for(const[k,s]of Object.entries(m.spots)){const w=/camp/.test(k)?.62:/lamp/.test(k)?.3:/ev/.test(k)?.8:/trader/.test(k)?1:/prom/.test(k)?.7:0;if(w)m.solids.push({x:s.x,z:s.z,r:w,s:0,id:k,own:1})}
  return finish(m)}
 function finish(m){m.gone=new Set();m.hash={};for(const s of m.solids){const h=(s.x>>3)+','+(s.z>>3);(m.hash[h]=m.hash[h]||[]).push(s)}
  // where bodies may plan to walk: shut gates and false walls count as solid until somebody opens them
- m.nav=m.g.slice();for(const v of[...m.veils,...m.gates])m.nav[v.c]=0;m.clear=id=>{m.gone.add(id);const v=[...m.veils,...m.gates].find(v=>v.id==id);if(v)m.nav[v.c]=1};return m}
+ m.nav=m.g.slice();for(const s of m.solids)if(/^(hut|tower|forge|loom)/.test(s.id||'')){const[x,y]=cellOf(s.x,s.z),[X,Z]=m.w(x,y);if(Math.hypot(X-s.x,Z-s.z)<1.35)m.nav[y*N+x]=0}for(const d of m.doors||[]){const[x,y]=cellOf(d.ox,d.oz);if(m.g[y*N+x])m.nav[y*N+x]=1}for(const v of[...m.veils,...m.gates])m.nav[v.c]=0;m.clear=id=>{m.gone.add(id);const v=[...m.veils,...m.gates].find(v=>v.id==id);if(v)m.nav[v.c]=1};return m}
 // ---------- the second look: hidden dens behind false walls, shortcuts barred from one side, places where something is waiting.
 // All of it comes from dice of its own, so lands that people are already walking through keep their shape.
-function more(m,seed,R,T){const q=seeded(seed^0x2f6e2b1),g=m.g,at=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&g[y*N+x],L1=R[1];m.veils=[];m.gates=[];m.ambs=[];m.sec=new Uint8Array(N*N);
+function more(m,seed,R,T){const q=seeded(seed^0x2f6e2b1),g=m.g,at=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&g[y*N+x],L1=R[1];m.veils=[];m.gates=m.pre||[];m.gates.forEach(v=>m.solids.push({x:v.x,z:v.z,r:1.75,s:0,id:v.id,own:1}));m.ambs=[];m.sec=new Uint8Array(N*N);
  const far=new Float32Array(N*N),mark=()=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){let d=9;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++)if(at(x+i,y+j))d=Math.min(d,Math.hypot(i,j));far[y*N+x]=d}};mark();
  const D4=[[1,0],[-1,0],[0,1],[0,-1]],spots=R.map((r,i)=>[r.x,r.y,T[i]]).filter(s=>s[2]!='wild'&&!/ruin/.test(s[2])),offs=(x,y,w)=>spots.every(s=>Math.hypot(s[0]-x,s[1]-y)>w),lordly=(x,y,w)=>Math.hypot(x-L1.x,y-L1.y)<L1.r+w;
  const hollow=(r,max,kind)=>{const l=[],E=Math.ceil(r)+2;for(let y=E;y<N-E;y++)for(let x=E;x<N-E;x++){if(far[y*N+x]<r+1.5||lordly(x,y,r+2.6))continue;for(const[a,b]of D4){let s=Math.floor(r)+1,ok=1;for(;s<r+max+1;s++){const X=x+a*s,Y=y+b*s;if(X<2||Y<2||X>N-3||Y>N-3){ok=0;break}if(at(X,Y))break;if(at(X+b,Y+a)||at(X-b,Y-a)){ok=0;break}}if(!ok||s>=r+max+1||s-r<2)continue;const X=x+a*s,Y=y+b*s,d=m.D[Y*N+X];if(d<7||!at(X+a,Y+b)||lordly(X,Y,4)||!offs(X,Y,2.5))continue;l.push([x,y,a,b,s,(s-r)-q()*3])}}
@@ -69,7 +86,36 @@ function more(m,seed,R,T){const q=seeded(seed^0x2f6e2b1),g=m.g,at=(x,y)=>x>=0&&y
  // the way down, and the places where something waits
  const free=[];for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++)if(at(x,y)&&!m.sec[y*N+x]&&m.D[y*N+x]>9&&!lordly(x,y,3.5))free.push([x,y]);const things=[...m.chests,...m.herbs],away=(x,z,w,l)=>l.every(o=>Math.hypot(o.x-x,o.z-z)>w),edge=(x,y)=>D4.filter(([a,b])=>!at(x+a,y+b)).length,find=f=>{for(let t=0;t<4000;t++){const c=free[q()*free.length|0],[x,z]=m.w(...c);if(f(c,x,z))return[x,z,c]}return null};
  {const p=find((c,x,z)=>edge(...c)==1&&offs(...c,4)&&away(x,z,4,things)&&away(x,z,4.6,m.solids)&&away(x,z,8,m.packs)&&D4.some(([a,b])=>!at(c[0]+a,c[1]+b)&&at(c[0]-a,c[1]-b)&&at(c[0]-2*a,c[1]-2*b)))||find((c,x,z)=>offs(...c,4)&&away(x,z,4,things)&&away(x,z,3,m.solids));if(p){const[x,z,c]=p,o=D4.find(([a,b])=>!at(c[0]+a,c[1]+b))||[0,-1];m.spots.low={x,z,r:3,a:Math.atan2(-o[0],-o[1])};m.solids.push({x,z,r:1.25,s:0,id:'low',own:1})}}
- for(let i=0;i<3;i++){const p=find((c,x,z)=>edge(...c)==0&&offs(...c,4.2)&&away(x,z,3,things)&&away(x,z,2.6,m.solids)&&away(x,z,13,m.packs.filter(p=>p.at!='road'))&&away(x,z,7,m.packs)&&away(x,z,30,m.ambs)&&(!m.spots.low||Math.hypot(m.spots.low.x-x,m.spots.low.z-z)>9));if(!p)continue;const[x,z,c]=p,a={id:'amb'+i,x,z,s:q()};const F=flood(g,c[0],c[1]),st=free.filter(([X,Y])=>F[Y*N+X]>=8&&F[Y*N+X]<=13&&offs(X,Y,3.5));if(st.length){const[X,Y]=st[q()*st.length|0];[a.lx,a.lz]=m.w(X,Y)}m.ambs.push(a)}}
+ for(let i=0;i<3;i++){const p=find((c,x,z)=>edge(...c)==0&&offs(...c,4.2)&&away(x,z,3,things)&&away(x,z,2.6,m.solids)&&away(x,z,13,m.packs.filter(p=>p.at!='road'))&&away(x,z,7,m.packs)&&away(x,z,30,m.ambs)&&away(x,z,14,['town','tower','hut','ring'].map(k=>m.spots[k]).filter(Boolean))&&(!m.spots.low||Math.hypot(m.spots.low.x-x,m.spots.low.z-z)>9));if(!p)continue;const[x,z,c]=p,a={id:'amb'+i,x,z,s:q()};const F=flood(g,c[0],c[1]),st=free.filter(([X,Y])=>F[Y*N+X]>=8&&F[Y*N+X]<=13&&offs(X,Y,3.5));if(st.length){const[X,Y]=st[q()*st.length|0];[a.lx,a.lz]=m.w(X,Y)}m.ambs.push(a)}}
+// ---------- what people built: a village, a tower, a lone house, a ring of stones, tall stones that know the way, and places to fish
+function build(m,seed){const q=seeded(seed^0x3ab7c1),put=(x,z,r,id)=>m.solids.push({x,z,r,s:0,id,own:1}),near=(x,z,w,l)=>l.some(o=>Math.hypot(o.x-x,o.z-z)<w);m.huts=[];m.towers=[];m.doors=[];m.steles=[];m.fish=[];
+ const wipe=(x,z,w)=>{m.solids=m.solids.filter(s=>s.own||Math.hypot(s.x-x,s.z-z)>w+s.r);if(m.trees)m.trees=m.trees.filter(s=>Math.hypot(s.x-x,s.z-z)>w+s.r);m.herbs=m.herbs.filter(s=>Math.hypot(s.x-x,s.z-z)>w)};
+ const hut=(x,z,a,w,d,kind)=>{const i=m.huts.length,c=Math.cos(a),s=Math.sin(a),L=(u,v)=>[x+u*c+v*s,z-u*s+v*c];wipe(x,z,Math.max(w,d)*.72+.8);for(let u=-w/2;u<=w/2+.01;u+=w/Math.round(w/.85)){put(...L(u,-d/2),.5,'hut'+i);if(Math.abs(u)>1.25)put(...L(u,d/2),.5,'hut'+i)}for(let v=-d/2;v<=d/2+.01;v+=d/Math.round(d/.85))for(const u of[-w/2,w/2])put(...L(u,v),.5,'hut'+i);m.huts.push({x,z,a,w,d,kind,s:q()});{const[ox,oz]=L(0,d/2+1.5);m.doors.push({i:m.doors.length,x,z,c,s,w:w/2+.3,d:d/2+.3,ox,oz})}const[cx,cz]=L(-w*.24,-d*.24);return{x:cx,z:cz,a}};
+ const T=m.spots.town;if(T){const n=4+(q()*2|0),o=q()*6.28;for(let i=0;i<n;i++){const a=o+i/n*6.28,x=T.x+Math.cos(a)*12.4,z=T.z+Math.sin(a)*12.4;if([[0,0],[2.8,2.8],[-2.8,2.8],[2.8,-2.8],[-2.8,-2.8]].some(([u,v])=>field(m,x+u,z+v)<.8))continue;const w=5.4+q()*1.4,d=4.8+q()*1,c=hut(x,z,Math.atan2(T.x-x,T.z-z),w,d,i%3);if(i<2)m.chests.push({id:'town'+i,x:c.x,z:c.z,ry:c.a})}put(T.x,T.z,1,'square')}
+ // a forge by the first fire, and a loom by the hidden one, both looking towards the warmth
+ for(const[c,k]of[['camp0','forge'],['camp1','loom']]){const p=m.spots[c],o=q()*6.28;for(let i=0;i<24;i++){const a=o+i*.262,x=p.x+Math.sin(a)*6.3,z=p.z+Math.cos(a)*6.3;let ok=1;for(let j=0;j<8&&ok;j++)if(field(m,x+Math.cos(j*.785)*3.1,z+Math.sin(j*.785)*3.1)<.7)ok=0;if(!ok&&i<23)continue;const ry=Math.atan2(p.x-x,p.z-z),C=Math.cos(ry),S2=Math.sin(ry);wipe(x,z,3.7);for(const[u,v,r]of k=='forge'?[[-1.9,-.5,1],[0,.35,.5],[1,-1.3,.7],[1.3,.6,.3]]:[[1.15,-.1,.7],[-.95,.1,.4],[-1.2,-1.3,.4],[0,-1.3,.4],[1.2,-1.3,.4]])put(x+u*C+v*S2,z-u*S2+v*C,r,k);m.spots[k]={x,z,r:3,ry};break}}
+ const H=m.spots.hut;if(H){const c=hut(H.x,H.z,q()*6.28,6.4,5.4,2);m.chests.push({id:'hutc',x:c.x,z:c.z,ry:c.a})}
+ const W=m.spots.tower;if(W){const a=q()*6.28,rr=3.5;wipe(W.x,W.z,rr+1.6);for(let i=0;i<26;i++){const b=i/26*6.28;if(Math.abs(Math.atan2(Math.sin(b-a),Math.cos(b-a)))<.36)continue;put(W.x+Math.sin(b)*rr,W.z+Math.cos(b)*rr,.52,'tower')}m.towers.push({x:W.x,z:W.z,a,r:rr});m.doors.push({i:m.doors.length,x:W.x,z:W.z,r:rr+.3,ox:W.x+Math.sin(a)*(rr+1.6),oz:W.z+Math.cos(a)*(rr+1.6)});m.chests.push({id:'towerc',x:W.x-Math.sin(a)*1.7,z:W.z-Math.cos(a)*1.7,ry:a,rich:1})}
+ const O=m.spots.ring;if(O){wipe(O.x,O.z,6.4);for(let i=0;i<9;i++){const b=i/9*6.28;put(O.x+Math.sin(b)*5.4,O.z+Math.cos(b)*5.4,.62,'ring')}m.ring={x:O.x,z:O.z,r:5.4}}
+ const free=[];for(let y=5;y<N-5;y++)for(let x=5;x<N-5;x++)if(m.g[y*N+x]&&m.D[y*N+x]>4&&!m.sec[y*N+x])free.push([x,y]);const busy=()=>[...m.chests,...m.herbs,...m.packs,...Object.values(m.spots),...m.gates,...m.veils,...m.ambs];
+ // tall stones: one in the south, one in the middle, one in the north
+ for(let n=0;n<3;n++)for(let t=0;t<900;t++){const c=free[q()*free.length|0],[x,z]=m.w(...c),b=c[1]/N;if((n==0?b<.68:n==1?b<.44||b>.6:b>.35)||field(m,x,z)<.98||near(x,z,8,busy())||near(x,z,2.4,m.solids))continue;m.steles.push({id:'stele'+n,x,z});put(x,z,.75,'stele'+n);break}
+ // places to stand and fish
+ m.lakes.forEach((l,i)=>{let b=null;for(let t=0;t<200;t++){const a=q()*6.28,R=l.r*(1+.16*Math.sin(a*3+l.p)+.09*Math.sin(a*5-l.p));for(let e=1.0;e<1.7;e+=.03){const x=l.x+Math.cos(a)*R*e,z=l.z+Math.sin(a)*R*e;if(field(m,x,z)>=.58){if(m.D[cellOf(x,z)[1]*N+cellOf(x,z)[0]]>=0&&!near(x,z,4,m.packs)&&!near(x,z,1.6,m.solids)&&(!b||e<b.e))b={x,z,e,a};break}}}if(b)m.fish.push({id:'fish'+i,x:b.x,z:b.z,a:Math.atan2(l.x-b.x,l.z-b.z)})});
+ // the rounds of whatever is too big to stay in one place
+ m.beat=[];for(let t=0;t<2000&&m.beat.length<5;t++){const c=free[q()*free.length|0],[x,z]=m.w(...c),b=c[1]/N;if(b<.42||b>.6||field(m,x,z)<.98||near(x,z,20,m.beat)||near(x,z,12,Object.entries(m.spots).filter(([k])=>/camp|lord/.test(k)).map(e=>e[1])))continue;m.beat.push({x,z})}
+ // whoever guards a door stands outside it
+ for(const p of m.packs)if(p.at=='tower'||p.at=='hut'){const d=indoors(m,p.x,p.z);if(d){const l=Math.hypot(d.ox-d.x,d.oz-d.z);p.x=d.ox+(d.ox-d.x)/l*2.2;p.z=d.oz+(d.oz-d.z)/l*2.2}}
+ m.solids=m.solids.filter(s=>s.own||m.chests.every(c=>Math.hypot(c.x-s.x,c.z-s.z)>s.r+.9));m.trees=m.trees.filter(t=>m.solids.includes(t));
+ trails(m)}
+// The ways people wore into the ground, from each fire to everywhere that mattered
+function trails(m){const a=new Float32Array(N*N),D=m.D,go=s=>{let[x,y]=cellOf(s.x,s.z);for(let n=0;n<900&&D[y*N+x]>0;n++){a[y*N+x]=1;let b=null;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+i,Y=y+j;if(X<0||Y<0||X>=N||Y>=N||D[Y*N+X]<0||i&&j&&(!m.g[y*N+X]||!m.g[Y*N+x]))continue;const v=D[Y*N+X]-(a[Y*N+X]?1.2:0)+(i&&j?.2:0);if(D[Y*N+X]<D[y*N+x]&&(!b||v<b[2]))b=[X,Y,v]}if(!b)break;[x,y]=b}};for(const k of['camp1','camp2','lamp0','lamp1','lamp2','town','tower','trader','ring'])if(m.spots[k])go(m.spots[k]);for(const f of m.fish)go(f);
+ const b=new Float32Array(N*N);for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){let t=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)t+=a[(y+j)*N+x+i]*(i||j?i&&j?.06:.1:.36);b[y*N+x]=t}m.trail={n:N,a:b}}
+// Inside which house or tower is this? Each has one way in
+const indoors1=(d,x,z)=>{const X=x-d.x,Z=z-d.z;return d.r?Math.hypot(X,Z)<d.r:Math.abs(X*d.c-Z*d.s)<d.w&&Math.abs(X*d.s+Z*d.c)<d.d};
+export function indoors(m,x,z){for(const d of m.doors||[])if(indoors1(d,x,z))return d;return null}
+// Which country is this? A share for each of the four kinds
+export function regions(m,x,z){const w=[0,0,0,0];if(!m.reg)return[1,0,0,0];let t=0;for(const r of m.reg){const q=1/(200+(x-r.x)**2+(z-r.z)**2)**2;w[r.k]+=q;t+=q}return w.map(v=>v/t)}
 const AWAY={x:9999,z:9999,r:1};
 const bare=(k,g,seed)=>{const wx=c=>(c+.5-N/2)*CELL,m={k,seed,g,wall:k=='low',rooms:[],veils:[],gates:[],ambs:[],sec:new Uint8Array(N*N),packs:[],chests:[],herbs:[],solids:[],traps:[],spots:{},w:(x,y)=>[wx(x),wx(y)],mist:{x:9999,z:9999,a:0}};for(const s of['camp0','camp1','camp2','lamp0','lamp1','lamp2','ev0','ev1','ev2','ev3','ev4','trader','prom0','prom1','ruin0','ruin1','lord'])m.spots[s]={...AWAY};return m};
 // Under every land there is somewhere lower. A chain of rooms, traps in between, and a barred door before the end
@@ -99,6 +145,11 @@ export const cellOf=(x,z)=>[Math.floor(x/CELL+N/2),Math.floor(z/CELL+N/2)];
 export function settle(m,o,rad=.4){for(let i=0;i<6;i++){const f=field(m,o.x,o.z);if(f>=.55)break;const e=.35,gx=field(m,o.x+e,o.z)-field(m,o.x-e,o.z),gz=field(m,o.x,o.z+e)-field(m,o.x,o.z-e),l=Math.hypot(gx,gz);if(l<1e-4){if(o.lx!=null){o.x=o.lx;o.z=o.lz}break}const s=Math.min(.5,(.56-f)*1.6+.02);o.x+=gx/l*s;o.z+=gz/l*s}
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of m.hash[((o.x>>3)+a)+','+((o.z>>3)+b)]||[]){if(s.own&&m.gone.has(s.id))continue;const dx=o.x-s.x,dz=o.z-s.z,q=Math.hypot(dx,dz),w=s.r+rad;if(q<w){const k=q||1;o.x=s.x+dx/k*w;o.z=s.z+dz/k*w}}
  if(field(m,o.x,o.z)>=.5){o.lx=o.x;o.lz=o.z}}
-export function sees(m,a,b){for(const v of m.veils)if(!m.gone.has(v.id)&&Math.hypot(v.x-a.x,v.z-a.z)<14){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((v.x-a.x)*dx+(v.z-a.z)*dz)/l));if(Math.hypot(a.x+dx*t-v.x,a.z+dz*t-v.z)<1.5)return false}
+export function sees(m,a,b){for(const d of m.doors||[]){if(Math.hypot(d.x-a.x,d.z-a.z)>24)continue;const i=indoors1(d,a.x,a.z),j=indoors1(d,b.x,b.z);if(i&&j)continue;if(i||j){const o=i?b:a;if(Math.hypot(o.x-d.ox,o.z-d.oz)>3.4)return false;continue}const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((d.x-a.x)*dx+(d.z-a.z)*dz)/l));if(Math.hypot(a.x+dx*t-d.x,a.z+dz*t-d.z)<(d.r||Math.min(d.w,d.d)*1.05))return false}
+ for(const v of m.veils)if(!m.gone.has(v.id)&&Math.hypot(v.x-a.x,v.z-a.z)<14){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((v.x-a.x)*dx+(v.z-a.z)*dz)/l));if(Math.hypot(a.x+dx*t-v.x,a.z+dz*t-v.z)<1.5)return false}
  const d=Math.hypot(a.x-b.x,a.z-b.z),n=Math.ceil(d/1.2);for(let i=1;i<n;i++)if(field(m,a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n)<.4)return false;return true}
-export function height(m,x,z){if(m.wall)return 0;const f=field(m,x,z),n=Math.sin(x*.06+m.seed)*Math.cos(z*.05)*.7+Math.sin(x*.13-z*.11)*.28,bank=f<.62?Math.min(1,(.62-f)/.55):0;return n+bank*bank*(3-2*bank)*2.9}
+// How deep into a lake: 1 at the shore, 0 in the middle
+export function lakeAt(m,x,z){let b=9,L=null;for(const l of m.lakes||[]){const dx=x-l.x,dz=z-l.z;if(Math.abs(dx)>l.r*2.4||Math.abs(dz)>l.r*2.4)continue;const a=Math.atan2(dz,dx),q=Math.hypot(dx,dz)/(l.r*(1+.16*Math.sin(a*3+l.p)+.09*Math.sin(a*5-l.p)));if(q<b){b=q;L=l}}return[b,L]}
+const roll=(m,x,z)=>Math.sin(x*.06+m.seed)*Math.cos(z*.05)*.7+Math.sin(x*.13-z*.11)*.28+(m.open?Math.sin(x*.021+m.seed*.7)*Math.cos(z*.024+m.seed*.3)*2.3+Math.sin((x+z)*.031+m.seed)*.7:0);
+export const lakeLevel=(m,l)=>roll(m,l.x,l.z)-.12;
+export function height(m,x,z){if(m.wall)return 0;const f=field(m,x,z);let h=roll(m,x,z),bank=f<.62?Math.min(1,(.62-f)/.55):0,tall=m.open?5.4+Math.sin(x*.19+z*.07)*.9+Math.sin(z*.23-x*.11)*.9:2.9;if(m.lakes?.length){const[q,l]=lakeAt(m,x,z);if(q<1.75){const w=q<1.12?1:1-(q-1.12)/.63,s=w*w*(3-2*w);h=h+(lakeLevel(m,l)+.14-h)*s;if(q<1.2){bank=0;const u=Math.min(1,Math.max(0,(1.1-q)/.45));h-=u*u*(3-2*u)*1.9}else bank*=1-s}}return h+bank*bank*(3-2*bank)*tall}

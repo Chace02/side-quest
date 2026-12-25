@@ -78,7 +78,7 @@ Object.assign(CHARMS,{
  token:{n:'Your Rival\'s Token',d:'Hit a tenth harder, always',l:'They said not to make a thing of it.',lord:1}});
 // ---------- weapon types. Anyone can use any of them
 export const KIND={
- blade:{n:'Sword and shield',w:'Balanced, with the best guard',ty:['Sword','Longsword','Mace']},axe:{n:'Great axe',w:'Slow and wide, hits hard',ty:['Axe','Greataxe','Maul']},twin:{n:'Twin blades',w:'Very fast, short reach',ty:['Knives','Daggers','Hooks']},great:{n:'Greatsword',w:'Long sweeping cuts',ty:['Greatsword','Long Blade','Claymore']},
+ blade:{n:'Sword and shield',w:'Balanced, with the best guard',ty:['Sword','Longsword','Mace']},axe:{n:'Great axe',w:'Slow and wide, hits hard',ty:['Axe','Greataxe','Maul']},twin:{n:'Twin blades',w:'Very fast, short reach. Leaves you open after the third cut',ty:['Knives','Daggers','Hooks']},great:{n:'Greatsword',w:'Long sweeping cuts',ty:['Greatsword','Long Blade','Claymore']},
  staff:{n:'Staff',w:'Magic from a distance',ty:['Staff','Branch','Lantern-staff']},bow:{n:'Crossbow',w:'Long range, weak guard',ty:['Crossbow','Arbalest','Hunting Bow']},spear:{n:'Spear',w:'Longest reach, hits everyone in a line',ty:['Spear','Pike','Boar Spear']},hammer:{n:'Great hammer',w:'The slowest, and breaks balance twice as fast',ty:['Warhammer','Bell Hammer','Mallet']}};
 export const OWN={knight:'blade',brute:'axe',thief:'twin',duelist:'great',witch:'staff',fletcher:'bow',waker:'staff'};
 export const kindOf=p=>Object.hasOwn(KIND,p?.w?.y||'')?p.w.y:OWN[p.cls];

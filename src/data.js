@@ -26,13 +26,13 @@ export const SK={
  stump:{n:'Stump',c:2,tg:'foe',w:1,p:16,slow:1,d:'Weapon hit at the knees. Shakes balance hard',a:'heavy'},
  secondwind:{n:'Second Wind',c:1,tg:'self',heal:[2,6,'vig'],once:1,d:'Heal yourself. Slow to come back',a:'cheer'},
  timber:{n:'Timber',c:4,tg:'foes',dc:[3,8],m:'mig',p:14,d:'The whole tree comes down on everyone',a:'spin'},
- twin:{n:'Twin Cuts',c:2,tg:'foe',w:.75,hits:2,p:3,bleed:2,d:'Two fast cuts that leave a bleed',a:'dual'},
+ twin:{n:'Twin Cuts',c:2,tg:'foe',w:.65,hits:2,p:3,bleed:2,d:'Two fast cuts that leave a bleed',a:'dual'},
  vanish:{n:'Vanish',s:'Hide. Next hit is critical',c:1,tg:'self',hide:1,d:'Foes lose sight of you. Your next hit is critical',a:'dodge'},
  venom:{n:'Nightshade',c:1,tg:'foe',bleed:4,p:2,dc:[1,4],m:'gra',d:'A small nick and a lot of poison',a:'throw'},
  knives:{n:'Fan of Knives',c:2,tg:'foes',dc:[1,6],m:'gra',p:3,bleed:1,d:'Hits every foe and leaves them bleeding',a:'throw'},
  trip:{n:'Trip',c:1,tg:'foe',dc:[1,4],m:'gra',p:14,d:'Little damage, big stumble',a:'dodge'},
  pocket:{n:'Pick Pocket',c:1,tg:'foe',dc:[1,4],m:'gra',p:1,steal:1,once:1,d:'Lift some glimmers mid-fight',a:'stab'},
- thousand:{n:'Thousand Feathers',c:4,tg:'foe',w:.8,hits:5,p:3,d:'Five cuts before they blink',a:'dual'},
+ thousand:{n:'Thousand Feathers',c:4,tg:'foe',w:.58,hits:5,p:3,d:'Five cuts before they blink',a:'dual'},
  ember:{n:'Ember',c:2,tg:'foe',dc:[2,6],m:'wit',p:5,burn:2,d:'Fire that keeps burning',a:'cast'},
  mend:{n:'Mend',c:2,tg:'ally',heal:[2,6,'hrt'],d:'Heal yourself or a friend',a:'raise'},
  frost:{n:'Hoarfrost',c:2,tg:'foes',dc:[1,6],m:'wit',p:7,chill:1,d:'Hits every foe and makes them hit softer',a:'cast'},
@@ -41,12 +41,12 @@ export const SK={
  tea:{n:'Strong Tea',s:'Heal and cleanse everyone',c:1,tg:'party',heal:[1,6,'hrt'],once:1,cleanse:1,d:'Heals everyone and clears what ails them. Slow to come back',a:'raise'},
  starfall:{n:'Starfall',c:4,tg:'foes',dc:[3,8],m:'wit',p:12,d:'You remember where the stars were. Down they come',a:'cast'},
  flourish:{n:'Flourish',c:1,tg:'foe',w:.7,p:4,edge:1,d:'A light cut that adds 1 Edge'},
- lastword:{n:'Last Word',c:2,tg:'foe',w:1.1,p:8,spend:.38,s:'Spends all your Edge',d:'Spends all Edge. Each point adds over a third more damage',a:'heavy'},
+ lastword:{n:'Last Word',c:2,tg:'foe',w:1.1,p:8,spend:.33,s:'Spends all your Edge',d:'Spends all Edge. Each point adds a third more damage',a:'heavy'},
  lunge:{n:'Lunge',c:2,tg:'foe',w:1.35,p:12,edge:1,d:'A long reach that shakes balance and adds 1 Edge',a:'stab'},
  poiseup:{n:'Still Water',c:1,tg:'self',edge:2,ward:[4,'gra'],s:'2 Edge and a ward',d:'Breathe out. Gain 2 Edge and a small ward',a:'cheer'},
  riposte:{n:'Riposte',c:1,tg:'self',rip:1,s:'Your counters hit hard',d:'For a few seconds, parries and clean dodges both strike back hard',a:'cast'},
  whirl:{n:'Turning Leaf',c:2,tg:'foes',w:.75,p:6,edge:1,d:'Hits every foe and adds 1 Edge',a:'spin'},
- onecut:{n:'One Cut',c:3,tg:'foe',w:1.6,p:12,spend:.55,s:'Spends all your Edge',d:'Spends all Edge. Each point adds more than half again',a:'heavy'},
+ onecut:{n:'One Cut',c:3,tg:'foe',w:1.45,p:12,spend:.42,s:'Spends all your Edge',d:'Spends all Edge. Each point adds two fifths more damage',a:'heavy'},
  snare:{n:'Snare',c:1,tg:'self',trap:1,s:'Bites the next attacker',d:'Set a trap. The next foe to attack you takes heavy damage and stumbles',a:'throw'},
  pin:{n:'Pinning Shot',c:2,tg:'foe',w:1,p:8,chill:1,rng:1,d:'A weapon shot that makes them hit softer'},
  volley:{n:'Volley',c:2,tg:'foes',w:.7,p:4,rng:1,d:'An arrow for every foe'},
@@ -122,7 +122,7 @@ export const ITEMS={
  oil:{n:'Whetstone Oil',d:'Hit a third harder for a while',c:{iron:1,herb:1},tg:'self'}
 };
 export const FORGE={bleed:{bone:3,iron:2},burn:{wax:3,iron:2},leech:{herb:3,iron:2},poise:{iron:5},keen:{thread:3,iron:2},glim:{wax:2,thread:3},ward:{thread:2,wax:3}};
-export const STITCH={thread:3,wax:2,bone:2},CARRY=2;
+export const STITCH={thread:3,wax:2,bone:2},CARRY=3;
 // Foes. hp and at are for the first land; both rise as you travel. mv: moves [name, power, beats, extra]
 // beats: seconds until each blow lands, so every foe has its own rhythm.
 const M=(n,p,b,x={})=>({n,p,b,...x});
