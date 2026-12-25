@@ -11,6 +11,7 @@ Play it free: https://restawhile.web.app
 - **The maps** are made from a seed in `src/world.js`: three campfires, three guarded lamps, one lord, and always a way through.
 - **The world** (lands, foes, lords, events, skills) is plain data in `src/data.js`, and the people at the campfires are in `src/tales.js`.
 - **Creatures** are sculpted in code: `src/flesh.js` wraps one smooth skin round a set of bones, and `src/beasts.js` shapes and moves them. Their moves, the hidden bosses, weapon types, weather and rivals are in `src/data2.js`.
+- **Gear** (four-piece armor, set bonuses, perks, weapon mastery, unique prizes, home buildings) is in `src/gear.js`. Extra boss moves are in `src/lords.js`, the seven class stories in `src/saga.js`, and button pictures in `src/icons.js`.
 - **The 3D stage** is `src/stage.js`, built on three.js. Screens and controls (touch, keyboard and mouse, controller) are in `src/main.js`.
 - **Playing together** is live, through Firebase's Realtime Database. Each phone moves its own hero and the host's phone moves the foes. Friends are matched to the host's level. `database.rules.json` says who may write what.
 - **Accounts and saves** use Firebase Authentication and Firestore. `firestore.rules` lets each player reach only their own save.
