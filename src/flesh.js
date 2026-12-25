@@ -2,7 +2,7 @@
 // and every corner of it follows the bones nearest to it.
 import * as T from 'three';
 const seg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=dx*dx+dy*dy+dz*dz;return l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy+(p[2]-a[2])*dz)/l)):0};
-// prims: [bone, a, b, ra, rb, colour, blend, flat]. flat squashes sideways. Mirrored when the bone name holds %
+// prims: [bone, a, b, ra, rb, color, blend, flat]. flat squashes sideways. Mirrored when the bone name holds %
 const dist=(q,p)=>{const f=q.f||1,P=f==1?p:[p[0]/f+(1-1/f)*q.a[0],p[1],p[2]],t=seg(P,q.a,q.b);return(Math.hypot(P[0]-q.a[0]-(q.b[0]-q.a[0])*t,P[1]-q.a[1]-(q.b[1]-q.a[1])*t,P[2]-q.a[2]-(q.b[2]-q.a[2])*t)-(q.ra+(q.rb-q.ra)*t))*Math.min(1,f)};
 export function flesh(prims,names,step=.05){const L=[];for(const[bn,a,b,ra,rb,c,k=.07,f]of prims)for(const s of bn.includes('%')?[1,-1]:[0]){const m=v=>s<0?[-v[0],v[1],v[2]]:v;L.push({b:names.indexOf(s?bn.replace('%',s>0?'L':'R'):bn),a:m(a),b_:0,b2:m(b),ra,rb,c:new T.Color(c),k,f})}
  for(const q of L){q.bone=q.b;q.b=q.b2}const lo=[9,9,9],hi=[-9,-9,-9];for(const q of L)for(const[p,r]of[[q.a,q.ra],[q.b,q.rb]])for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]-r-step*2.5);hi[i]=Math.max(hi[i],p[i]+r+step*2.5)}

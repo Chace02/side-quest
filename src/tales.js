@@ -1,6 +1,6 @@
 // People with stories of their own. They sit at your campfires, ask for things, and remember what you did.
 // sl: earliest campfire (land x 3 + 0 start, 1 middle, 2 before the lord). mx: latest it still makes sense, else skip.
-// Outcomes may set q (a favour), f (something they remember), j (a line for the journal).
+// Outcomes may set q (a favor), f (something they remember), j (a line for the journal).
 export const TALES=[
  {id:'tam',n:'Tam the Pedlar',look:{mo:'brute',hue:.12,hat:false},st:[
   {sl:0,x:'A big man sits by the fire with an enormous pack and nothing written on his face. "I had a ledger," he says. "Everyone I ever sold to. Lost it on this road. I can\'t remember who they were without it. I can\'t remember who I was, much."',ch:[
@@ -78,7 +78,7 @@ export const PLACES={
  bishop:{t:'A very small grave',ic:'bishop',x:'Somebody has buried a wool sheep, with great care, under a very small stone. HERE LIES A GOOD ONE. A husk is standing guard over it. It is wearing a black armband.',ch:[
   ['Explain about Nell','hrt',11,{t:'The husk thinks. It digs him up itself, brushes him off, and salutes him. Then it salutes you.',gl:20,bless:1},{t:'It does not understand, but it can tell that you mean it. It lets you dig. It holds your hand while you do.',hp:-6}],
   ['Dig quickly','gra',13,{t:'You are gone before it has finished turning round.',gl:15},{t:'It is surprisingly fast, for a mourner.',hp:-16}]]},
- bell:{t:'The reeds',ic:'bell',x:'Grey water, and a lot of it. Every now and then something under the surface goes: ting.',ch:[
+ bell:{t:'The reeds',ic:'bell',x:'Gray water, and a lot of it. Every now and then something under the surface goes: ting.',ch:[
   ['Wade in','vig',12,{t:'It is cold right up to your opinions. Your hand closes on a handle.',gl:20},{t:'It takes you three goes, and you leave most of your warmth behind. But you have the bell.',hp:-18}],
   ['Listen for it','wit',12,{t:'Ting. Ting. There. You barely get your sleeve wet.',gl:20,hp:10},{t:'It turns out frogs can also go ting. You find it in the end.',hp:-10}]]}
 };

@@ -1,6 +1,6 @@
 // Paths: what a class can grow into. Percentages, better crafting, and more to read
 import {SK,CHARMS,TRAITS,ITEMS,LANDS,ARMOUR,FORGE} from './data.js';
-export const PATH_AT=8,PATH_COST=250;
+export const PATH_AT=7,PATH_COST=250;
 // f: numbers the live game reads. sk: the skill that comes with it
 export const SUB={
  paladin:{cls:'knight',n:'Paladin',sk:'smite',c:'#ffe08a',d:'Parries heal you for 6% of your health. All your healing is 30% stronger',l:'The oath was to the dawn. Nobody told you it was late.',f:{par:.06,heal:1.3}},
@@ -63,4 +63,4 @@ export const WLORE={bleed:'It cries in the rain, and in the dry.',burn:'Warm to 
 Object.assign(ARMOUR.coat,{l:'Every square is from a different blanket.'});Object.assign(ARMOUR.mail,{l:'Each ring was somebody\'s way of staying awake.'});Object.assign(ARMOUR.waxed,{l:'It has been out in worse, and will tell you so.'});
 export const MLORE={bone:'Light, dry and patient.',thread:'Unpicked from things nobody was going to wear again.',iron:'It has been a gate, a hinge and a helmet. It is not proud.',wax:'A hundred years of evening services, scraped off the floor.',herb:'It only opens in moonlight. It has been half open for a century.'};
 // While you lie there
-export const FELL=['The King used to say goodnight to every candle.','Lords do not hate you. They are only very tired.','Old Threepence once stole a man\'s Tuesday.','The moths know where the moon went. Nobody has asked them.','It is not true that husks feel nothing. They feel late.','A dusk lamp burns whatever you were going to dream.','The princess had a word for the colour of the sky after sunset. It is written down somewhere.','The stag was the first to notice, and the last to complain.','In the old days, people slept a third of their lives and called it wasted.','Rivals are only friends who have not finished the argument.'];
+export const FELL=['The King used to say goodnight to every candle.','Lords do not hate you. They are only very tired.','Old Threepence once stole a man\'s Tuesday.','The moths know where the moon went. Nobody has asked them.','It is not true that husks feel nothing. They feel late.','A dusk lamp burns whatever you were going to dream.','The princess had a word for the color of the sky after sunset. It is written down somewhere.','The stag was the first to notice, and the last to complain.','In the old days, people slept a third of their lives and called it wasted.','Rivals are only friends who have not finished the argument.'];

@@ -1,0 +1,6 @@
+import {fight} from './lordlab.mjs';import {BAL} from './sim.js';import {CLS} from './data.js';import fs from 'fs';
+const N=+process.argv[2]||10,IT=+process.argv[3]||8,TT=[78,85,90,92,96,115],WIN=[.42,.42,.42,.42,.42,.4],cs=Object.keys(CLS);
+Object.assign(BAL.cm,{knight:1.15,thief:1.35,duelist:1.05,brute:1.12,witch:.87,fletcher:.9,waker:.85});BAL.sk=1.2;BAL.lhp=[18,17,17,16,15,16];BAL.lat=[2.4,1.9,2.2,1.7,1.4,1.5];
+for(let it=0;it<IT;it++){const cw={},ct={};const row=[];for(let l=0;l<6;l++){let w=0,t=0,tn=0;for(const c of cs){let q=0;for(let i=0;i<N;i++){const a=fight(c,l,'ace',i+it*N);const v=a.win?1:Math.max(0,.0);q+=v;w+=v;const T=a.t/(1-a.left+.001);t+=Math.min(400,T);tn++}(cw[c]=cw[c]||[]).push(q/N)}w/=N*7;t/=tn;row.push([w.toFixed(2),t.toFixed(0)]);BAL.lhp[l]*=Math.pow(TT[l]/t,.7);BAL.lat[l]*=Math.pow(1+(w-WIN[l])*.55,1)}
+ const all=cs.map(c=>cw[c].reduce((a,b)=>a+b)/6),m=all.reduce((a,b)=>a+b)/7;cs.forEach((c,i)=>BAL.cm[c]*=1-(all[i]-m)*.3);
+ const rd=o=>Array.isArray(o)?o.map(v=>+v.toFixed(2)):Object.fromEntries(Object.entries(o).map(([k,v])=>[k,+v.toFixed(3)]));fs.appendFileSync(process.argv[4]||'/tmp/tune.log',JSON.stringify({it,row,cls:Object.fromEntries(cs.map((c,i)=>[c,cw[c].map(v=>v.toFixed(1)).join(' ')])),lhp:rd(BAL.lhp),lat:rd(BAL.lat),cm:rd(BAL.cm)})+'\n')}
