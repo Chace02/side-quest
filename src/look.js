@@ -14,7 +14,7 @@ export function fixLook(l,cls){const o=plainLook(cls);if(!l||typeof l!='object')
   if(l.hat===false)o.h=0;if(l.cape===false)o.cp=0;if(+l.hue>0){const w=(+l.hue*360+(OLD[cls]||0))%360;let b=1,bd=999;for(let i=1;i<12;i++){const d=Math.abs(((hueOf(CLOTH[i][1])-w+540)%360)-180);if(d<bd){bd=d;b=i}}o.c1=b}return o}
  for(const k of KEYS){const v=Math.floor(+l[k]);if(Number.isFinite(v)&&v>=0&&v<MAX[k])o[k]=v}return o}
 export const packLook=l=>KEYS.map(k=>l[k].toString(36)).join(''),openLook=(s,cls)=>{const o={};String(s||'').slice(0,KEYS.length).split('').forEach((c,i)=>o[KEYS[i]]=parseInt(c,36));return fixLook('f'in o?o:null,cls)};
-export const anyLook=cls=>{const o=plainLook(cls),r=n=>Math.random()*n|0;for(const k of KEYS)o[k]=r(MAX[k]);if(Math.random()<.7&&o.f==4)o.f=r(4);if(Math.random()<.75)o.sk=1+r(7);return o};
+export const anyLook=(cls,R=Math.random)=>{const o=plainLook(cls),r=n=>R()*n|0;for(const k of KEYS)o[k]=r(MAX[k]);if(R()<.7&&o.f==4)o.f=r(4);if(R()<.75)o.sk=1+r(7);return o};
 // Which square of each character's paint sheet is what: 1 skin, 2 hair, 3 clothes, 4 trim, 5 metal. The colour is what is painted there now
 export const ZONES={knight:{'0,0':[1,'f6c09c'],'1,0':[2,'e0b888'],'0,1':[3,'c23040'],'1,1':[4,'b7c3c6'],'3,0':[5,'75808a'],'7,0':[5,'75808a'],'4,0':[5,'75808a'],'2,1':[3,'94a0a5'],'7,1':[4,'40464b']},
  brute:{'0,0':[1,'f6bd99'],'1,0':[2,'8e847d'],'0,1':[3,'4e6d84'],'1,1':[3,'4e6d84'],'7,0':[4,'65584f'],'3,0':[5,'7c868b']},

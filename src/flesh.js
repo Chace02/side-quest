@@ -1,0 +1,18 @@
+// One smooth skin over a set of bones. Shapes are blended into each other, a surface is wrapped round them,
+// and every corner of it follows the bones nearest to it.
+import * as T from 'three';
+const seg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=dx*dx+dy*dy+dz*dz;return l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy+(p[2]-a[2])*dz)/l)):0};
+// prims: [bone, a, b, ra, rb, colour, blend, flat]. flat squashes sideways. Mirrored when the bone name holds %
+const dist=(q,p)=>{const f=q.f||1,P=f==1?p:[p[0]/f+(1-1/f)*q.a[0],p[1],p[2]],t=seg(P,q.a,q.b);return(Math.hypot(P[0]-q.a[0]-(q.b[0]-q.a[0])*t,P[1]-q.a[1]-(q.b[1]-q.a[1])*t,P[2]-q.a[2]-(q.b[2]-q.a[2])*t)-(q.ra+(q.rb-q.ra)*t))*Math.min(1,f)};
+export function flesh(prims,names,step=.05){const L=[];for(const[bn,a,b,ra,rb,c,k=.07,f]of prims)for(const s of bn.includes('%')?[1,-1]:[0]){const m=v=>s<0?[-v[0],v[1],v[2]]:v;L.push({b:names.indexOf(s?bn.replace('%',s>0?'L':'R'):bn),a:m(a),b_:0,b2:m(b),ra,rb,c:new T.Color(c),k,f})}
+ for(const q of L){q.bone=q.b;q.b=q.b2}const lo=[9,9,9],hi=[-9,-9,-9];for(const q of L)for(const[p,r]of[[q.a,q.ra],[q.b,q.rb]])for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]-r-step*2.5);hi[i]=Math.max(hi[i],p[i]+r+step*2.5)}
+ const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/step)+1),[nx,ny,nz]=n,F=new Float32Array(nx*ny*nz).fill(9),at=(x,y,z)=>(z*ny+y)*nx+x;
+ for(const q of L){const a=[],b=[];for(let i=0;i<3;i++){const r=Math.max(q.ra,q.rb)+.2;a[i]=Math.max(0,Math.floor((Math.min(q.a[i],q.b[i])-r-lo[i])/step));b[i]=Math.min(n[i]-1,Math.ceil((Math.max(q.a[i],q.b[i])+r-lo[i])/step))}
+  for(let z=a[2];z<=b[2];z++)for(let y=a[1];y<=b[1];y++)for(let x=a[0];x<=b[0];x++){const d=dist(q,[lo[0]+x*step,lo[1]+y*step,lo[2]+z*step]),i=at(x,y,z),o=F[i],h=Math.max(0,q.k-Math.abs(o-d))/q.k;F[i]=Math.min(o,d)-h*h*q.k*.25}}
+ const P=[],ix=new Int32Array(nx*ny*nz).fill(-1),E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],I=[];
+ for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){const v=[];for(let i=0;i<8;i++)v.push(F[at(x+(i&1),y+(i>>1&1),z+(i>>2&1))]);let c=0,X=0,Y=0,Z=0;for(const[a,b]of E)if(v[a]<0!=v[b]<0){const t=v[a]/(v[a]-v[b]);X+=(a&1)+((b&1)-(a&1))*t;Y+=(a>>1&1)+((b>>1&1)-(a>>1&1))*t;Z+=(a>>2&1)+((b>>2&1)-(a>>2&1))*t;c++}if(c){ix[at(x,y,z)]=P.length/3;P.push(lo[0]+(x+X/c)*step,lo[1]+(y+Y/c)*step,lo[2]+(z+Z/c)*step)}}
+ const quad=(a,b,c,d,f)=>{if(a<0||b<0||c<0||d<0)return;f?I.push(a,b,c,a,c,d):I.push(a,c,b,a,d,c)};
+ for(let z=1;z<nz-1;z++)for(let y=1;y<ny-1;y++)for(let x=1;x<nx-1;x++){const i=F[at(x,y,z)]<0;if(i!=F[at(x+1,y,z)]<0)quad(ix[at(x,y-1,z-1)],ix[at(x,y,z-1)],ix[at(x,y,z)],ix[at(x,y-1,z)],i);if(i!=F[at(x,y+1,z)]<0)quad(ix[at(x-1,y,z-1)],ix[at(x-1,y,z)],ix[at(x,y,z)],ix[at(x,y,z-1)],i);if(i!=F[at(x,y,z+1)]<0)quad(ix[at(x-1,y-1,z)],ix[at(x,y-1,z)],ix[at(x,y,z)],ix[at(x-1,y,z)],i)}
+ const g=new T.BufferGeometry(),N=P.length/3,SI=new Uint16Array(N*4),SW=new Float32Array(N*4),C=new Float32Array(N*3);g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const nn=g.attributes.normal;
+ for(let i=0;i<N;i++){const p=[P[i*3],P[i*3+1],P[i*3+2]],w={};let cr=0,cg=0,cb=0,t=0;for(const q of L){const d=Math.max(0,dist(q,p)),e=Math.exp(-d*38),e2=Math.exp(-d*90);w[q.bone]=Math.max(w[q.bone]||0,e);cr+=q.c.r*e2;cg+=q.c.g*e2;cb+=q.c.b*e2;t+=e2}const s=Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,4),z=s.reduce((a,b)=>a+b[1],0)||1;s.forEach(([b,v],j)=>{SI[i*4+j]=+b;SW[i*4+j]=v/z});const f=(.78+.28*(nn.getY(i)*.5+.5))/(t||1);C.set([cr*f,cg*f,cb*f],i*3)}
+ g.setAttribute('skinIndex',new T.BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.BufferAttribute(SW,4));g.setAttribute('color',new T.BufferAttribute(C,3));return g}
