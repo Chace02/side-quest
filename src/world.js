@@ -147,8 +147,12 @@ export function flood(g,sx,sy){const D=new Int16Array(N*N).fill(-1),q=[sy*N+sx];
 export function field(m,x,z){const u=x/CELL+N/2-.5,v=z/CELL+N/2-.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,g=(X,Y)=>X>=0&&Y>=0&&X<N&&Y<N?m.g[Y*N+X]:0;return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b}
 export const cellOf=(x,z)=>[Math.floor(x/CELL+N/2),Math.floor(z/CELL+N/2)];
 // Keeps a body out of banks, walls and trunks, and lets it slide along them
-export function settle(m,o,rad=.4){for(let i=0;i<6;i++){const f=field(m,o.x,o.z);if(f>=.55)break;const e=.35,gx=field(m,o.x+e,o.z)-field(m,o.x-e,o.z),gz=field(m,o.x,o.z+e)-field(m,o.x,o.z-e),l=Math.hypot(gx,gz);if(l<1e-4){if(o.lx!=null){o.x=o.lx;o.z=o.lz}break}const s=Math.min(.5,(.56-f)*1.6+.02);o.x+=gx/l*s;o.z+=gz/l*s}
+// Built walls are straight and thick, so a shoulder stops at the stone and not halfway into it
+function brick(m,o,rad){const k=Math.min(1.32,rad+.44),h=CELL/2;for(let n=0;n<3;n++){let hit=0;const[cx,cy]=cellOf(o.x,o.z);if(!m.g[cy*N+cx]){if(o.lx!=null){o.x=o.lx;o.z=o.lz}else{let b=null;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(m.g[(cy+j)*N+cx+i]){const[X,Z]=m.w(cx+i,cy+j),q=Math.hypot(X-o.x,Z-o.z);if(!b||q<b[2])b=[X,Z,q]}if(!b)return;o.x=b[0];o.z=b[1]}continue}
+ for(const diag of[0,1])for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if((i||j)&&!!(i&&j)==!!diag&&!m.g[(cy+j)*N+cx+i]){const[X,Z]=m.w(cx+i,cy+j),px=Math.max(X-h,Math.min(X+h,o.x)),pz=Math.max(Z-h,Math.min(Z+h,o.z)),dx=o.x-px,dz=o.z-pz,q=Math.hypot(dx,dz);if(q<k&&q>1e-6){o.x=px+dx/q*k;o.z=pz+dz/q*k;hit=1}}}if(!hit)break}}
+export function settle(m,o,rad=.4){if(m.wall)brick(m,o,rad);else for(let i=0;i<6;i++){const f=field(m,o.x,o.z);if(f>=.55)break;const e=.35,gx=field(m,o.x+e,o.z)-field(m,o.x-e,o.z),gz=field(m,o.x,o.z+e)-field(m,o.x,o.z-e),l=Math.hypot(gx,gz);if(l<1e-4){if(o.lx!=null){o.x=o.lx;o.z=o.lz}break}const s=Math.min(.5,(.56-f)*1.6+.02);o.x+=gx/l*s;o.z+=gz/l*s}
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of m.hash[((o.x>>3)+a)+','+((o.z>>3)+b)]||[]){if(s.own&&m.gone.has(s.id))continue;const dx=o.x-s.x,dz=o.z-s.z,q=Math.hypot(dx,dz),w=s.r+rad;if(q<w){const k=q||1;o.x=s.x+dx/k*w;o.z=s.z+dz/k*w}}
+ if(m.wall)brick(m,o,rad);
  // nobody wades past the knee
  if(m.lakes?.length){const[q,l]=lakeAt(m,o.x,o.z);if(l&&q<.9){const dx=o.x-l.x,dz=o.z-l.z,d=Math.hypot(dx,dz)||1,k=.9/Math.max(q,.05);if(q>.05){o.x=l.x+dx*k;o.z=l.z+dz*k}else{o.x=l.x+l.r*.95;o.z=l.z}}}
  if(field(m,o.x,o.z)>=.5){o.lx=o.x;o.lz=o.z}}
