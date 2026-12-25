@@ -134,6 +134,10 @@ body.cining #pad,body.cining #hud,body.cining #top,body.cining #lord,body.cining
 body.edit #pad{display:block!important}
 body.cining #loot,body.cining #arrows,body.cining #cmp{visibility:hidden}
 #pad .atk.fin{background:rgba(214,150,30,.95)!important;border-color:#fff0b0;animation:fnp .5s infinite alternate}@keyframes fnp{to{box-shadow:0 0 26px 6px #ffc84acc}}
+@media(max-height:480px) and (orientation:landscape){#logo{left:calc(16px + var(--sl))!important}#logo p{max-width:min(300px,calc(43vw - var(--sl)));margin:8px 0!important}}
+#panel.maker .tabs{position:sticky;top:-15px;z-index:3;background:#1c1431;margin:0 -8px 6px;padding:12px 8px 6px;box-shadow:12px 0 0 #1c1431}#panel.maker .what{min-height:2.7em;margin:4px 0 8px}
+#panel button.bad{background:#7c2430;border-color:#e06a6a}
+#say{transition:opacity .3s}body.headed #say.tale{opacity:0}
 </style>
 </head>
 <body>
