@@ -22,7 +22,9 @@ export const wornN=(P,k)=>SL.filter(s=>P.wr[s]==k+'.'+s).length,wears=(P,id)=>P.
 // The rest of the game only asks which set is awake. It is, when all four are on
 export const wake=P=>{const k=P.wr?.c&&!UNIQ[P.wr.c]?setOf(P.wr.c):'';P.ar=k&&wornN(P,k)==4?k:'';return P};
 export const FOUND=[['coat','mail'],['waxed','bellp'],['mail','vigil'],['waxed','tidec'],['kilnp','briar'],['sunm','vigil']];
-export const packWear=P=>P.hid?'':SL.map(s=>P.wr?.[s]||'').join('/'),openWear=t=>{const a=String(t||'').split('/'),o={};SL.forEach((s,i)=>o[s]=okPiece(a[i])&&slotOf(a[i])==s?a[i]:'');return o};
+// What others see: the look you chose for a part, or else what is on it
+export const lookWr=P=>{const o={};for(const s of SL){const k=P.lk?.[s];o[s]=k=='-'?'':k&&P.ars?.includes(k)?k:P.wr?.[s]||''}return o};
+export const packWear=P=>P.hid?'':SL.map(s=>lookWr(P)[s]).join('/'),openWear=t=>{const a=String(t||'').split('/'),o={};SL.forEach((s,i)=>o[s]=okPiece(a[i])&&slotOf(a[i])==s?a[i]:'');return o};
 // ---------- perks. Every fourth level, one of two
 export const PERK_AT=[4,8,12,16,20,24];
 export const PERKS=[
