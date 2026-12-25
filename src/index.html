@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rest a While</title>
 <meta name="description" content="Wander a country that forgot how to sleep, and put its lords to bed. A free open-world adventure, alone or with friends.">
 <meta name="theme-color" content="#1a1430"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rest a While">
@@ -138,6 +138,11 @@ body.cining #loot,body.cining #arrows,body.cining #cmp{visibility:hidden}
 #panel.maker .tabs{position:sticky;top:-15px;z-index:3;background:#1c1431;margin:0 -8px 6px;padding:12px 8px 6px;box-shadow:12px 0 0 #1c1431}#panel.maker .what{min-height:2.7em;margin:4px 0 8px}
 #panel button.bad{background:#7c2430;border-color:#e06a6a}
 #say{transition:opacity .3s}body.headed #say.tale{opacity:0}
+/* two thumbs on a phone must never pinch the page: only things that scroll may be dragged, and only to scroll */
+html,body{touch-action:none}#panel,.mside{touch-action:pan-y}.mts.top{touch-action:pan-x pan-y}
+#turn>div>button{margin-top:18px;text-align:center}#turn.add{display:block;overflow:auto;touch-action:pan-y;padding:calc(20px + env(safe-area-inset-top,0px)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl))}#turn.add[hidden]{display:none}#turn.add>div{max-width:400px;margin:auto}#turn.add img{border-radius:15px;display:block;margin:0 auto}#turn.add h2{font-size:27px;line-height:1.15;margin:12px 0 14px}#turn.add ol{list-style:none;margin:0;padding:0;display:grid;gap:9px;text-align:left}#turn.add li{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.07);border-radius:15px;padding:11px 14px;font-size:19px;line-height:1.2}#turn.add li b{display:inline;font:700 19px/1.2 Body;margin:0;color:var(--ink)}#turn.add li small{display:block;color:var(--dim);font-size:15px;margin-top:3px}#turn.add li i{flex:none;width:46px;height:46px;border-radius:13px;background:#fbf1e2;color:#2a2046;display:grid;place-items:center}#turn.add svg{width:28px;height:28px;color:inherit}#turn.add p{max-width:none;margin:0 0 14px;font-size:17px}#turn.add p b{display:inline;font:700 17px/1.3 Body;color:var(--ink)}#turn.add .note{margin:14px 0 0;color:var(--gold)}#turn.add>div>button{width:100%;margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:center}#turn.add .go{min-height:56px;font-size:19px}
+@media(orientation:landscape){#turn.add>div{max-width:760px}#turn.add ol{grid-template-columns:1fr 1fr}#turn.add img{width:44px;height:44px;border-radius:11px}#turn.add h2{font-size:23px;margin:7px 0 10px}#turn.add{padding-top:12px;padding-bottom:12px}#turn.add li{padding:8px 12px}}
+#addb{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;margin-top:4px;text-shadow:none;font-size:16px;font-weight:700;background:rgba(27,20,48,.86);border-color:var(--gold)}#addb[hidden]{display:none}#addb svg{width:22px;height:22px;color:var(--gold)}
 </style>
 </head>
 <body>
