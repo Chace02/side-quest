@@ -6,13 +6,13 @@ service cloud.firestore {
     function new() { return request.resource.data; }
     function shape(ks) { return new().keys().hasOnly(ks) && new().keys().hasAll(ks); }
     function name(v) { return v is string && v.size() <= 14; }
-    function cls(v) { return v in ['knight', 'brute', 'thief', 'witch', 'duelist', 'fletcher', 'waker']; }
+    function cls(v) { return v in ['knight', 'brute', 'thief', 'witch', 'duelist', 'fletcher', 'waker', 'bellringer', 'gleaner', 'lamplighter']; }
 
     // One save per player. Only its owner can read, change or delete it. Nobody can list saves.
     match /saves/{uid} {
       allow get, delete: if inn() && me() == uid;
       allow create, update: if inn() && me() == uid && shape(['data', 'at'])
-        && new().data is string && new().data.size() < 60000 && new().at is int;
+        && new().data is string && new().data.size() < 400000 && new().at is int;
     }
 
     // Friend codes. You can look one up only if you know it.
