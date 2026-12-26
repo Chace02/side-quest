@@ -36,6 +36,8 @@ const ORN={
 const wrap=(y0,y1,r,c,n=5)=>[Y(r,r*1.04,y1-y0,[0,(y0+y1)/2,0],0,c),...Array.from({length:n},(_,i)=>TR(r*1.05,r*.16,[0,y0+(i+.5)*(y1-y0)/n,0],[PI/2+.25,0,0],mix(c,'#ffffff',.18)))];
 const haft=(y0,y1,r,c,bend=.012)=>tube(Array.from({length:7},(_,i)=>[sin(i*1.4)*bend,y0+(y1-y0)*i/6,cos(i*1.9)*bend]),r,r*.88,c,18);
 // Each returns [parts, where the ornament goes, its size, {w: half width, h: length} of the business end]
+// A long curved blade, thick at the heel and nothing at the tip
+const blade9=(k,m,e,s=1)=>{const n=12,P=[],y=1.3;for(let i=0;i<=n;i++){const t=i/n,a=t*1.45,x=s*(.04+sin(a)*1.02*k),Y0=y+.14-(1-cos(a))*.95*k,w=(.17*(1-t)+.004)*Math.min(1,k+.15);P.push([x,Y0,w,.02*(1-t)+.003])}const V=[],tri=(...q)=>q.forEach(p=>V.push(...p));for(let i=0;i<n;i++){const[a,b]=[P[i],P[i+1]],A=[[a[0],a[1],0],[a[0]-s*a[2]*.2,a[1]-a[2]*.45,a[3]],[a[0]-s*a[2]*.35,a[1]-a[2],0],[a[0]-s*a[2]*.2,a[1]-a[2]*.45,-a[3]]],B2=[[b[0],b[1],0],[b[0]-s*b[2]*.2,b[1]-b[2]*.45,b[3]],[b[0]-s*b[2]*.35,b[1]-b[2],0],[b[0]-s*b[2]*.2,b[1]-b[2]*.45,-b[3]]];for(let j=0;j<4;j++){const q=(j+1)%4;if(s>0){tri(A[j],A[q],B2[q]);tri(A[j],B2[q],B2[j])}else{tri(A[j],B2[q],A[q]);tri(A[j],B2[j],B2[q])}}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(V.length/3*2),2));g.computeVertexNormals();g.setIndex([...Array(V.length/3).keys()]);return[g,m]};
 const SHAPE={
  blade:[
   M=>[[forge(sym([[.13,.062],[.2,.055],[.95,.045],[1.08,.034],[1.2,.002]]),.02,M.m),forge(sym([[.15,.016],[.8,.012],[.86,.002]]),.026,M.e),CP(.022,.24,[0,.12,0],[0,0,PI/2],M.g),...two(s=>[S(.032,[s*.15,.12,0],1,M.g)]),...wrap(-.12,.1,.024,M.w),S(.04,[0,-.15,0],[1,1,.8],M.g)],.12,1,{w:.055,h:1}],
@@ -68,7 +70,11 @@ const SHAPE={
  hammer:[
   M=>[[haft(-.3,1.1,.034,M.w,.008),Y(.15,.15,.46,[0,1.06,0],[0,0,PI/2],M.m),...two(s=>[Y(.17,.17,.07,[s*.2,1.06,0],[0,0,PI/2],M.e),Y(.12,.17,.05,[s*.255,1.06,0],[0,0,s*PI/2],M.m)]),TR(.155,.02,[0,1.06,0],[0,PI/2,0],M.g),K(.05,.13,[0,1.27,0],0,M.g),S(.05,[0,-.33,0],1,M.g)],.8,1.3,{w:.14,h:.3}],
   M=>[[haft(-.3,1.0,.034,M.w,.01),[new T.LatheGeometry([[.03,.42],[.09,.4],[.13,.3],[.15,.12],[.22,.02],[.215,-.02],[.17,-.01]].map(p=>new T.Vector2(...p)),20),M.m,[0,.92,0],[0,0,-PI/2]],[new T.LatheGeometry([[.03,.42],[.09,.4],[.13,.3],[.15,.12],[.22,.02],[.215,-.02],[.17,-.01]].map(p=>new T.Vector2(...p)),20),M.m,[0,.92,0],[0,0,PI/2],[.8,.62,.8]],TR(.16,.016,[.12,.92,0],[0,PI/2,0],M.e),Y(.06,.06,.14,[0,.92,0],0,M.g),S(.045,[0,-.32,0],1,M.g)],.7,1.3,{w:.13,h:.3}],
-  M=>[[haft(-.3,1.08,.036,mix(M.w,'#8a6a4a',.3),.014),Y(.18,.18,.52,[0,1.04,0],[0,0,PI/2],mix(M.w,'#b08858',.5)),...[-.2,0,.2].map(x=>TR(.182,.018,[x,1.04,0],[0,PI/2,0],M.m)),...two(s=>[Y(.165,.165,.02,[s*.262,1.04,0],[0,0,PI/2],M.m),...[0,1,2,3,4].map(i=>S(.022,[s*.275,1.04+cos(i*1.257)*.11,sin(i*1.257)*.11],1,M.e))]),Y(.045,.045,.06,[0,-.3,0],0,M.g)],.76,1.3,{w:.15,h:.3}]]};
+  M=>[[haft(-.3,1.08,.036,mix(M.w,'#8a6a4a',.3),.014),Y(.18,.18,.52,[0,1.04,0],[0,0,PI/2],mix(M.w,'#b08858',.5)),...[-.2,0,.2].map(x=>TR(.182,.018,[x,1.04,0],[0,PI/2,0],M.m)),...two(s=>[Y(.165,.165,.02,[s*.262,1.04,0],[0,0,PI/2],M.m),...[0,1,2,3,4].map(i=>S(.022,[s*.275,1.04+cos(i*1.257)*.11,sin(i*1.257)*.11],1,M.e))]),Y(.045,.045,.06,[0,-.3,0],0,M.g)],.76,1.3,{w:.15,h:.3}]],
+ scythe:[
+  M=>[[haft(-.95,1.35,.03,M.w,.02),blade9(1,M.m,M.e),Y(.05,.045,.16,[0,1.28,0],0,M.g),CP(.026,.2,[.1,.2,0],[0,0,PI/2],M.w),CP(.026,.2,[-.1,-.35,0],[0,0,PI/2],M.w),S(.045,[0,-.98,0],1,M.g)],1.18,1.05,{w:.09,h:.4}],
+  M=>[[haft(-1,1.45,.032,M.w,.008),blade9(1.22,M.m,M.e),blade9(.5,M.m,M.e,-1),Y(.06,.055,.2,[0,1.36,0],0,M.g),K(.03,.2,[0,1.56,0],0,M.m),K(.03,.14,[0,-1.05,0],[PI,0,0],M.g),TR(.055,.014,[0,.4,0],[PI/2,0,0],M.g)],1.24,1.05,{w:.09,h:.4}],
+  M=>[[haft(-.8,1.15,.034,mix(M.w,'#9a7a54',.35),.03),blade9(.82,M.m,M.e),Y(.05,.05,.12,[0,1.1,0],0,M.g),CP(.028,.22,[.12,.05,0],[0,0,PI/2],mix(M.w,'#9a7a54',.35)),...[0,1,2].map(i=>TR(.045,.012,[0,1.0-i*.04,0],[PI/2,0,0],'#d8c8a0'))],1,1,{w:.09,h:.35}]]};
 const LIT={hunt:'#b4ff7a',toll:'#ffc060',drill:'#8ab8ff',echo:'#8fe4ff',reap:'#ff6a24',noon:'#ffe070',pack:'#c8f0ff',stone:'#8affa8',answer:'#ff8aa0',ink:'#7c8cff',feast:'#ffb0c8',dawn:'#ffb49a'};
 const round=(n,r,f)=>Array.from({length:n},(_,i)=>{const a=i/n*PI*2;return f(sin(a)*r,cos(a)*r,a,i)});
 const ORBIT={

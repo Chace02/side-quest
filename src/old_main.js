@@ -4,12 +4,14 @@ const {A}=Ac,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"
 // ---------- saves: up to four journeys on one phone
 const KEY='restawhile.v2',OLD='sidequest.v1',fresh=()=>({v:2,at:0,cur:0,js:[],set:{sound:true,timing:'tap',calm:false}});
 const okWorld=S=>{try{return S&&S.v==2&&Array.isArray(S.party)&&S.party[0]&&Object.hasOwn(CLS,S.party[0].cls)&&LANDS[S.land]&&S.names.length==LANDS.length?E.upgrade(S):null}catch(e){return null}};
-const okSave=d=>{if(!d||d.v!=2||!Array.isArray(d.js))return null;d.js=d.js.filter(okWorld).slice(0,4);d.set={...fresh().set,...d.set};d.cur=Math.min(d.cur|0,Math.max(0,d.js.length-1));return d};
+// before an old journey is brought up to date, a copy of exactly how it was goes in the drawer
+const keepOld=(d,w)=>{try{const k=KEY+'.before'+E.GV+w;if(d.js.some(s=>(s?.gv||0)<E.GV)&&!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(d))}catch(e){}};
+const okSave=(d,w='')=>{if(!d||d.v!=2||!Array.isArray(d.js))return null;keepOld(d,w);d.js=d.js.filter(okWorld).slice(0,10);d.set={...fresh().set,...d.set};d.cur=Math.min(d.cur|0,Math.max(0,d.js.length-1));return d};
 const bare=d=>{const at=d.at;d.at=0;const j=JSON.stringify(d);d.at=at;return j};
 let D;try{D=okSave(JSON.parse(localStorage.getItem(KEY)))}catch(e){}D=D||fresh();let lastJ=bare(D);
 const put=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const save=()=>{const j=bare(D);if(j===lastJ)return;lastJ=j;D.at=Date.now();put()};
-A.get=()=>D.js.length?D:null;A.ok=okSave;A.touch=save;A.set=d=>{D=d;lastJ=bare(D);put()};A.toast=t=>feed(t);
+A.get=()=>D.js.length?D:null;A.ok=d=>okSave(d,'.online');A.touch=save;A.set=d=>{D=d;lastJ=bare(D);put()};A.toast=t=>feed(t);
 const mine=()=>D.js[D.cur];
 A.here=()=>{const w=mine();if(!w)return null;const p=w.party[0];return{name:p.name,lv:p.lv,cls:p.cls,party:net.role=='host'?net.code:''}};
 // ---------- the running game. S is the world on screen: yours, or a friend's while you visit
