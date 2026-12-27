@@ -121,3 +121,9 @@ body:has(#ulb:not([hidden])) #sks{bottom:252px}
 /* Panels stop just below the level and glimmers, and those step aside while you fish */
 @media (max-height:520px){#panel:not(.map):not(.talk):not(.maker){max-height:calc(100vh - 68px - var(--st))!important}}
 body:has(#fish:not([hidden])) #top{display:none}
+/* Answers fade in, and can be tapped once they are all the way there */
+.pick>button{animation:pickin .75s steps(12) backwards}@keyframes pickin{0%{opacity:.25}60%{opacity:.35}100%{opacity:1}}
+/* where Go on was, there is nothing to press */.rest9{min-height:48px;align-items:center;justify-content:center;pointer-events:auto}.rest9 small{margin:0!important}
+#panel.talk:has(.pick){max-height:calc(100vh - 24px)!important}#panel.talk .pick>button{padding-top:6px;padding-bottom:6px;min-height:44px}#panel.talk .pick{margin-top:2px}#panel.talk:has(.pick) p{min-height:0;margin-bottom:7px}
+/* every choice should be on the screen at once, even on a small phone */
+@media (max-height:520px){#panel:not(.talk) .pick{gap:5px}#panel:not(.talk) .pick>button{min-height:40px;padding-top:4px;padding-bottom:4px}#panel:not(.talk):has(.pick){padding:9px 11px 6px}#panel:not(.talk):has(.pick) p{margin:2px 0 7px;line-height:1.32}#panel:not(.talk):has(.pick) h2{margin:3px 0 0}#panel:not(.talk) .rest9{min-height:26px;padding:2px 0 0;margin-top:0}}
