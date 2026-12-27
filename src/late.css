@@ -129,6 +129,11 @@ body:has(#fish:not([hidden])) #top{display:none}
 @media (max-height:520px){#panel:not(.talk) .pick{gap:5px}#panel:not(.talk) .pick>button{min-height:40px;padding-top:4px;padding-bottom:4px}#panel:not(.talk):has(.pick){padding:9px 11px 6px}#panel:not(.talk):has(.pick) p{margin:2px 0 7px;line-height:1.32}#panel:not(.talk):has(.pick) h2{margin:3px 0 0}#panel:not(.talk) .rest9{min-height:26px;padding:2px 0 0;margin-top:0}}
 
 /* what you use on the left, what you could use on the right */
-.sk2{display:grid;grid-template-columns:1fr;gap:0 14px}@media(min-width:640px) and (orientation:landscape){.sk2:not(.one){grid-template-columns:1fr 1fr}#panel.broad{left:auto;width:min(640px,76vw)!important;max-width:none!important}#panel.broad .cards.tight:not(.sk2 *){display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:stretch}#panel.broad .cards.tight:not(.sk2 *)>*{margin:0!important}#panel.broad .prow>button{height:100%}#panel.broad .seg.wrap{flex-wrap:nowrap}#panel.broad .seg.wrap button{padding-left:6px;padding-right:6px;white-space:nowrap;min-width:0}}.sk2>div{min-width:0}.sk2 h3{margin-top:6px}
+.sk2{display:grid;grid-template-columns:1fr;gap:0 14px}@media(min-width:560px) and (orientation:landscape){.sk2:not(.one){grid-template-columns:1fr 1fr}#panel.broad{left:auto;width:min(640px,76vw)!important;max-width:none!important}#panel.broad .cards.tight:not(.sk2 *){display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:stretch}#panel.broad .cards.tight:not(.sk2 *)>*{margin:0!important}#panel.broad .prow>button{height:100%}#panel.broad .seg.wrap{flex-wrap:nowrap}#panel.broad .seg.wrap button{padding-left:6px;padding-right:6px;white-space:nowrap;min-width:0}}.sk2>div{min-width:0}.sk2 h3{margin-top:6px}
 .pr{white-space:nowrap}.four small em{font-style:normal}
 .rest9{padding-bottom:4px!important}
+
+body:has(#panel.broad:not([hidden])) #feed{visibility:hidden}
+@media(max-height:420px) and (orientation:landscape){#panel.broad>.lore,#panel.broad>.said9{display:none}#panel.broad h2{margin-bottom:4px}}
+@media(max-width:700px) and (orientation:landscape){#panel.broad .seg.wrap{gap:4px}#panel.broad .seg.wrap button{padding-left:2px;padding-right:2px;font-size:12px;letter-spacing:0}}
+@media(max-height:480px) and (orientation:landscape){#panel.broad .end button{min-height:42px!important;padding-top:7px!important;padding-bottom:7px!important}}
