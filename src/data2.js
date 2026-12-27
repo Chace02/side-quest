@@ -84,7 +84,7 @@ export const OWN={knight:'blade',brute:'axe',thief:'twin',duelist:'great',witch:
 export const kindOf=p=>Object.hasOwn(KIND,p?.w?.y||'')?p.w.y:OWN[p.cls];
 export const RESHAPE={iron:4,bone:2,thread:2};
 // ---------- weather
-export const SKYE={clear:{n:'Clear',d:''},rain:{n:'Rain',d:'Foes hear you later. Burns fade twice as fast'},fog:{n:'Fog',d:'Nobody sees far, you or them'},ash:{n:'Ash storm',d:'Stamina comes back slower. Watch for falling embers'},wind:{n:'Wind',d:"Arrows and spells drift in the wind. Rolls carry you further"}};
+export const SKYE={clear:{n:'Clear',d:''},rain:{n:'Rain',d:'Enemies take longer to hear you, and burns fade twice as fast'},fog:{n:'Fog',d:'You can\'t see far, and neither can your enemies'},ash:{n:'Ash storm',d:'Stamina comes back slower. Watch for falling embers'},wind:{n:'Wind',d:"Arrows and spells drift in the wind. Rolls carry you further"}};
 export const WX={wood:['clear','clear','rain','fog','wind'],abbey:['clear','fog','fog','rain'],keep:['clear','rain','wind','clear'],library:['clear','fog','rain'],orchard:['clear','ash','ash','wind'],hall:['clear','clear','wind']};
 // ---------- rivals. One for each traveler, theirs alone
 export const GRUDGE=[
