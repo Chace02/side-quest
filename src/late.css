@@ -118,3 +118,6 @@ body:has(#ulb:not([hidden])) #sks{bottom:252px}
 
 .dream #hud,.dream #cmp{display:none!important}
 .touch #say:not(.tale){max-width:min(36vw,calc(100vw - 296px - var(--sl) - var(--sr) - min(29vw,250px)))}
+/* Panels stop just below the level and glimmers, and those step aside while you fish */
+@media (max-height:520px){#panel:not(.map):not(.talk):not(.maker){max-height:calc(100vh - 68px - var(--st))!important}}
+body:has(#fish:not([hidden])) #top{display:none}
