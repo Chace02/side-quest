@@ -109,4 +109,4 @@ function whatsNew(){D.set.news=24;save();panel(`<h2>What is new</h2>${NEWS.map(n
 
 // ---------- people whose story you finished turn up at a fire now and then, and never at the first one: that is Maud's
 let folk9='';
-function folkAt(i){St.clearPoi('folk9');folk9='';if(!i||S.sync||AT()||!M.open||Math.random()>.45)return;const l=E.folk(S).filter(t=>t.look);if(!l.length)return;const t=l[Math.random()*l.length|0],c=camp(i);St.place3('folk9','',c.x-1.9,c.z-1.75,.83,{...t.look,sit:1});folk9=t.id;feed(HOMELY[t.id])}
+function folkAt(i){St.clearPoi('folk9');folk9='';if(!i||S.sync||AT()||!M.open||Math.random()>.45)return;const l=E.folk(S).filter(t=>t.look);if(!l.length)return;const t=l[Math.random()*l.length|0],c=camp(i);St.place3('folk9','',c.x-1.9,c.z-1.75,.83,{...t.look,sit:1,nm:t.n});folk9=t.id;feed(HOMELY[t.id])}
